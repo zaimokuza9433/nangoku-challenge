@@ -75,7 +75,8 @@
   <section class="panel">
     <h2>施設</h2>
     <div class="row">
-      <div><label>施設名</label><input type="text" id="name" size="28"></div>
+      <div><label>施設名</label><input type="text" id="name" size="24"></div>
+      <div><label>英語名（外国語のカードに出す）</label><input type="text" id="nameEn" size="24"></div>
       <div><label>住所</label><input type="text" id="addr" size="32"></div>
       <div><label>&nbsp;</label><button id="geoBtn">住所を検索</button></div>
       <div><label>登録済みの施設</label><select id="existing"><option value="">（新しく作る）</option></select></div>
@@ -92,7 +93,7 @@
       <p class="muted">■黒: 施設　■緑: カードに載る避難場所　●灰: 半径内のほかの避難場所　●黄: 停留所</p></div>
     <div class="panel"><h2>根拠データ</h2><p class="muted" style="margin:-6px 0 8px">AI に渡すのはこれだけ。数字はすべて公開データから計算。</p>
       <div class="facts" id="facts"><p class="muted">場所を決めると表示します。</p></div>
-      <div style="margin-top:10px"><button class="primary" id="makeBtn" disabled>登録して 4 言語のカードを作る</button>
+      <div style="margin-top:10px"><button class="primary" id="makeBtn" disabled>登録して 5 言語のカードを作る</button>
         <span class="muted" id="makeStatus"></span></div>
     </div>
   </section>
@@ -244,12 +245,12 @@ async function make() {
   $("makeStatus").textContent = "登録しています…";
   try {
     if (!facility || facility.lat !== pos.lat || facility.lon !== pos.lon || facility.name !== $("name").value || facility.owner_note !== $("note").value) {
-      facility = await api("/api/facilities", { method: "POST", body: JSON.stringify({ name: $("name").value, lat: pos.lat, lon: pos.lon, owner_note: $("note").value }) });
+      facility = await api("/api/facilities", { method: "POST", body: JSON.stringify({ name: $("name").value, name_en: $("nameEn").value, lat: pos.lat, lon: pos.lon, owner_note: $("note").value }) });
       $("existing").append(el("option", { value: facility.id }, `${facility.id}: ${facility.name}`));
       $("existing").value = facility.id;
       history.replaceState(null, "", `/inn/${facility.id}`);
     }
-    $("makeStatus").textContent = "4 言語 × 4 モードのカードを作っています（AI を使うと 30 秒ほど）…";
+    $("makeStatus").textContent = "5 言語 × 4 モードのカードを作っています（AI を使うと 30 秒ほど）…";
     const t0 = Date.now();
     const res = await api(`/api/facilities/${facility.id}/cards`, { method: "POST" });
     const ai = res.results.filter(r => r.method === "ai").length;
@@ -261,7 +262,7 @@ async function make() {
 
 async function openFacility(id) {
   facility = (await api("/api/facilities")).find(f => f.id === id);
-  $("name").value = facility.name; $("note").value = facility.owner_note || "";
+  $("name").value = facility.name; $("nameEn").value = facility.name_en || ""; $("note").value = facility.owner_note || "";
   await setPos(facility.lat, facility.lon);
   await showCards();
 }

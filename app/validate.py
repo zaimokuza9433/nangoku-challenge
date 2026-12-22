@@ -17,14 +17,14 @@ REQUIRED = {
 
 
 # 数字のすぐ後ろに来るべき単位（数字の入れ替え、たとえば「130m・徒歩2分」→「2m・徒歩130分」を通さないため）
-_M = r"\s*-?\s*(?:m(?![a-z])|meters?|metres?|米|公尺|미터)"
+_M = r"\s*-?\s*(?:m(?![a-z])|meters?|metres?|米|公尺|미터|メートル)"
 _MIN = r"\s*-?\s*(?:min|minutes?|分|분)"
 UNIT = {
     "distance_m": _M,
     "walk_m": _M,
     "walk_min": _MIN,
     "minutes": _MIN,
-    "radius_km": r"\s*(?:km|kilomet|公里|킬로)",
+    "radius_km": r"\s*(?:km|kilomet|公里|킬로|キロ)",
     "trips_per_weekday": r"\D{0,15}?(?:bus|trip|run|departure|service|time|班|便|편|회|번)",
 }
 
@@ -105,12 +105,14 @@ def validate(card: dict, facts: list[dict], banned: list[str], glossary: list[di
 
         # 3. 数字（名前などの文字列を取り除いてから探す）
         stripped = text
-        for v in [_norm(x) for x in extra_strings or []]:
+        for v in [_norm(x) for x in extra_strings or [] if x]:  # 空文字で置き換えると全文字の間に空白が入るので飛ばす
             stripped = stripped.replace(v, " ")
         for f in cited_facts:
             for v in _fact_strings(f):
                 if v:
                     stripped = stripped.replace(v, " ")
+        # 日本語・中国語の「1日」（1 日あたり）は数量ではなく言い回しなので、数字の照合から外す
+        stripped = re.sub(r"1\s*日", " ", stripped)
         allowed = set().union(*(_fact_numbers(f) for f in cited_facts))
         found = {_num(n) for n in NUM.findall(stripped)}
         for n in NUM.findall(stripped):

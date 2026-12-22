@@ -30,9 +30,9 @@
     "\bdefinitely\b"
   ],
   "templates": {
-    "airport_direct": "From {from_en}, take the airport bus to {to_en} ({to}). It takes about {minutes} min, with {trips_per_weekday} buses on a weekday. From the stop it is about {walk_min} min on foot ({walk_m} m in a straight line).",
+    "airport_direct": "From {from_en}, take the airport bus to {to_en} ({to}). It takes about {minutes} min, with {trips_per_weekday} buses on a weekday. From the stop, walk {walk_dir_local} about {walk_min} min ({walk_m} m in a straight line).",
     "airport_none": "There is no direct airport bus to a stop within {radius_m} m of the inn.",
-    "stop": "Nearest {mode_of_transport_local} stop: {name_en} ({name}), about {walk_min} min on foot ({walk_m} m in a straight line).",
+    "stop": "Nearest {mode_of_transport_local} stop: {name_en} ({name}). From there, walk {walk_dir_local} about {walk_min} min ({walk_m} m in a straight line).",
     "shelter": "For {disasters_local}: {name}, about {walk_min} min on foot ({distance_m} m in a straight line).",
     "shelter_none": "For {disasters_local}: no designated site within {radius_km} km. Please check the city's guidance.",
     "owner_note": "{text}",
@@ -69,6 +69,19 @@
     "l_bus": "Bus",
     "l_no_direct": "No direct airport bus",
     "drill": "DRILL / DEMO — This is not a real warning.",
-    "map_note": "Lines are straight lines, not walking routes."
+    "map_note": "Lines are straight lines, not walking routes.",
+    "not_by_inn": "Demo: not created or provided by this hotel.",
+    "to_inn": "to the hotel",
+    "view3d": "View in 3D"
+  },
+  "directions": {
+    "N": "north",
+    "NE": "northeast",
+    "E": "east",
+    "SE": "southeast",
+    "S": "south",
+    "SW": "southwest",
+    "W": "west",
+    "NW": "northwest"
   }
 }

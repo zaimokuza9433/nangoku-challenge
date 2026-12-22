@@ -13,7 +13,7 @@ from app import langpacks, repo, templates
 from app.llm import LLMError
 from app.validate import validate
 
-PROMPT_VERSION = "card_v3"
+PROMPT_VERSION = "card_v4"
 PROMPT = (Path(__file__).resolve().parent / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 
 MODE_INSTRUCTION = {
@@ -54,7 +54,7 @@ async def _one(provider, facility: dict, snapshot_id: int, raw: dict, language: 
 
     if fixed:
         body = templates.render(fs, language, mode)
-        v = validate(body, fs, banned, extra_strings=[facility["name"]])
+        v = validate(body, fs, banned, extra_strings=[facility["name"], facility.get("name_en") or ""])
         validation = {**v, "fallback_reasons": [], "fixed": "警報時は定型文に固定"}
         cid = repo.save_card(**base, body_json=json.dumps(body, ensure_ascii=False), method="fixed",
                              validation_json=json.dumps(validation, ensure_ascii=False), model="fixed")
@@ -71,13 +71,13 @@ async def _one(provider, facility: dict, snapshot_id: int, raw: dict, language: 
     body, method, validation, latency, tokens, used_model = None, "template", None, None, None, "template"
     fail_reasons: list[str] = []
     if provider:
-        user = json.dumps({"language": language, "facility_name": facility["name"], "facts": fs,
+        user = json.dumps({"language": language, "facility_name": facility["name"], "facility_name_en": facility.get("name_en") or "", "facts": fs,
                            "glossary": [{"source": g["source_text"], "preferred": g["preferred_text"]} for g in gloss]}, ensure_ascii=False)
         try:
             async with sem:
                 res = await provider.complete(build_system_prompt(language, mode), user)
             latency, tokens, used_model = res["latency_ms"], res["tokens"], res["model"]
-            validation = validate(res["data"], fs, banned, gloss, extra_strings=[facility["name"]])
+            validation = validate(res["data"], fs, banned, gloss, extra_strings=[facility["name"], facility.get("name_en") or ""])
             if validation["ok"]:
                 body, method = res["data"], "ai"
             else:
@@ -89,7 +89,7 @@ async def _one(provider, facility: dict, snapshot_id: int, raw: dict, language: 
 
     if body is None:
         body = templates.render(fs, language, mode)
-        tv = validate(body, fs, banned, gloss, extra_strings=[facility["name"]])
+        tv = validate(body, fs, banned, gloss, extra_strings=[facility["name"], facility.get("name_en") or ""])
         validation = {"ok": tv["ok"], "errors": tv["errors"], "warnings": tv["warnings"], "fallback_reasons": fail_reasons}
         used_model = used_model if provider else "template"
 

@@ -62,6 +62,10 @@ def conn():
 def init() -> None:
     with conn() as c:
         c.executescript(SCHEMA)
+        # 後から足した列（既存の DB にも足す）
+        cols = {r["name"] for r in c.execute("PRAGMA table_info(facilities)")}
+        if "name_en" not in cols:
+            c.execute("ALTER TABLE facilities ADD COLUMN name_en TEXT DEFAULT ''")
 
 
 def _row(r) -> dict | None:
@@ -78,11 +82,12 @@ def ensure_org(name: str, region_id: str) -> int:
         return c.execute("INSERT INTO organizations(name, region_id) VALUES (?,?)", (name, region_id)).lastrowid
 
 
-def create_facility(org_id: int, name: str, lat: float, lon: float, region_id: str, jma_area_code: str, owner_note: str) -> int:
+def create_facility(org_id: int, name: str, lat: float, lon: float, region_id: str, jma_area_code: str, owner_note: str,
+                    name_en: str = "") -> int:
     with conn() as c:
         return c.execute(
-            "INSERT INTO facilities(org_id, name, lat, lon, region_id, jma_area_code, owner_note, created_at) VALUES (?,?,?,?,?,?,?,?)",
-            (org_id, name, lat, lon, region_id, jma_area_code, owner_note, now())).lastrowid
+            "INSERT INTO facilities(org_id, name, name_en, lat, lon, region_id, jma_area_code, owner_note, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            (org_id, name, name_en, lat, lon, region_id, jma_area_code, owner_note, now())).lastrowid
 
 
 def get_facility(fid: int) -> dict | None:

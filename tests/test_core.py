@@ -207,3 +207,18 @@ def test_passcode_failures_are_limited(tmp_path):
     finally:
         object.__setattr__(config.settings, "demo_passcode", "")
         main._pass_fail.clear()
+
+
+def test_empty_extra_string_does_not_break_numbers():
+    # 英語名が空の施設で、照合が数字を壊さない
+    bad = card(("For flood: はりまや橋小学校, about 3 min on foot.", ["F1"]), ("Tram stop はりまや橋, 1 min.", ["F2"]))
+    assert not validate(bad, FACTS, BANNED, extra_strings=["", "宿"])["ok"]
+    assert validate(GOOD, FACTS, BANNED, extra_strings=["", "宿"])["ok"]
+
+
+def test_japanese_per_day_phrase_is_allowed():
+    # 「平日は1日36便」の「1日」は数量ではない
+    facts = [{"id": "F1", "kind": "airport_direct", "key": "airport:x", "from": "高知龍馬空港", "to": "はりまや橋",
+              "minutes": 28, "trips_per_weekday": 36, "walk_m": 110, "walk_min": 2, "walk_dir": "NE"}]
+    ok = card(("高知龍馬空港からはりまや橋まで28分、平日は1日36便。降りて徒歩2分（110m）。", ["F1"]))
+    assert validate(ok, facts, ["安全"])["ok"]

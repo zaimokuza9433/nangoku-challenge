@@ -131,6 +131,13 @@ def card_page(facility_id: int):
     return FileResponse(STATIC / "card.html")
 
 
+@app.get("/card/{facility_id}/3d")
+def card3d_page(facility_id: int):
+    """訪日客向けの 3D（PLATEAU の建物の上に宿と避難場所）。重いのでカードのボタンから開いたときだけ読む。"""
+    _facility(facility_id)
+    return FileResponse(STATIC / "card3d.html")
+
+
 # 設定・住所 ----------------------------------------------------------------
 
 @app.get("/api/config")
@@ -161,6 +168,7 @@ async def geocode(q: str):
 
 class FacilityIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
+    name_en: str = Field(default="", max_length=100)
     lat: float = Field(ge=20, le=46)
     lon: float = Field(ge=122, le=154)
     owner_note: str = Field(default="", max_length=300)
@@ -169,14 +177,14 @@ class FacilityIn(BaseModel):
 @app.get("/api/facilities")
 def facilities():
     """公開してよい項目だけを返す（組織や作成日時などは出さない）。"""
-    return [{k: f[k] for k in ("id", "name", "lat", "lon", "jma_area_code", "owner_note")} for f in repo.list_facilities()]
+    return [{k: f[k] for k in ("id", "name", "name_en", "lat", "lon", "jma_area_code", "owner_note")} for f in repo.list_facilities()]
 
 
 @app.post("/api/facilities", dependencies=STAFF)
 def create_facility(body: FacilityIn):
     r = state["region"]
     org = repo.ensure_org("デモ", r["id"])
-    fid = repo.create_facility(org, body.name, body.lat, body.lon, r["id"], r["jma_area_code"], body.owner_note)
+    fid = repo.create_facility(org, body.name, body.lat, body.lon, r["id"], r["jma_area_code"], body.owner_note, body.name_en)
     return repo.get_facility(fid)
 
 
@@ -212,7 +220,7 @@ def get_cards(facility_id: int, lang: str | None = None):
                       "flagged_fact_ids": [x["id"] for x in fs if x["key"] in flags],
                       "prompt_version": c["prompt_version"], "glossary_version": c["glossary_version"], "created_at": c["created_at"]})
     snap = repo.snapshot_for_card(cards[0]["id"]) if cards else None
-    return {"facility": {k: f[k] for k in ("id", "name", "lat", "lon", "jma_area_code")},
+    return {"facility": {k: f[k] for k in ("id", "name", "name_en", "lat", "lon", "jma_area_code")},
             "cards": cards,
             "sources": snap["sources"] if snap else [],
             "collected_on": snap["collected_on"] if snap else None,
@@ -358,7 +366,7 @@ def region_overview():
             if v["facility_id"] == f["id"]:
                 by_lang[v["language"]] += v["n"]
         inns.append({
-            "id": f["id"], "name": f["name"], "lat": f["lat"], "lon": f["lon"],
+            "id": f["id"], "name": f["name"], "name_en": f.get("name_en") or "", "lat": f["lat"], "lon": f["lon"],
             "ready": card is not None,
             # 照合通過率は AI を使うカード（平時）だけで数える。警報時は定型文に固定なので分母に入れない
             "cards": sum(c["method"] != "fixed" for c in cards), "ai_cards": sum(c["method"] == "ai" for c in cards),

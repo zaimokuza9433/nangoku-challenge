@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent
-LANGUAGES = ["en", "zh-Hans", "zh-Hant", "ko"]
+LANGUAGES = ["en", "zh-Hans", "zh-Hant", "ko", "ja"]
 
 
 @lru_cache
@@ -18,7 +18,7 @@ def get(code: str) -> dict:
 def localize(facts: list[dict], code: str) -> list[dict]:
     """fact に、その言語の決まった訳語（*_local）を足した写しを返す。"""
     lp = get(code)
-    sep = ", " if code == "en" else ("、" if code.startswith("zh") else ", ")
+    sep = "、" if code.startswith("zh") or code == "ja" else ", "
     out = []
     for f in facts:
         g = dict(f)
@@ -26,6 +26,8 @@ def localize(facts: list[dict], code: str) -> list[dict]:
             g["disasters_local"] = sep.join(lp["disasters"].get(d, d) for d in f["disasters"])
         if "mode_of_transport" in f:
             g["mode_of_transport_local"] = lp["transport"].get(f["mode_of_transport"], f["mode_of_transport"])
+        if "walk_dir" in f:
+            g["walk_dir_local"] = lp["directions"][f["walk_dir"]]
         if f["kind"] == "alert":
             g["alert_local"] = lp["alerts"][f["alert"]]
         out.append(g)

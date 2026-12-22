@@ -29,9 +29,9 @@
     "절대"
   ],
   "templates": {
-    "airport_direct": "{from_en}({from})에서 공항버스를 타고 {to_en}({to})까지 약 {minutes}분, 평일 하루 {trips_per_weekday}편입니다. 내려서 걸어서 약 {walk_min}분(직선거리 {walk_m}m)입니다.",
+    "airport_direct": "{from_en}({from})에서 공항버스를 타고 {to_en}({to})까지 약 {minutes}분, 평일 하루 {trips_per_weekday}편입니다. 내려서 {walk_dir_local}으로 걸어서 약 {walk_min}분(직선거리 {walk_m}m)입니다.",
     "airport_none": "숙소에서 {radius_m}m 이내에 공항 직행버스 정류장이 없습니다.",
-    "stop": "가장 가까운 {mode_of_transport_local} 정류장: {name}({name_en}), 걸어서 약 {walk_min}분(직선거리 {walk_m}m).",
+    "stop": "가장 가까운 {mode_of_transport_local} 정류장: {name}({name_en}). 거기서 {walk_dir_local}으로 걸어서 약 {walk_min}분(직선거리 {walk_m}m).",
     "shelter": "{disasters_local} 때: {name}, 걸어서 약 {walk_min}분(직선거리 {distance_m}m).",
     "shelter_none": "{disasters_local}: {radius_km}km 이내에 지정된 대피 장소가 없습니다. 시의 안내를 확인하세요.",
     "owner_note": "{text}",
@@ -68,6 +68,19 @@
     "l_bus": "버스",
     "l_no_direct": "공항 직행버스 없음",
     "drill": "훈련(데모) — 실제 경보가 아닙니다.",
-    "map_note": "지도의 선은 직선이며 실제 도보 경로가 아닙니다."
+    "map_note": "지도의 선은 직선이며 실제 도보 경로가 아닙니다.",
+    "not_by_inn": "데모: 이 숙소가 만들거나 제공한 것이 아닙니다.",
+    "to_inn": "숙소까지",
+    "view3d": "3D로 보기"
+  },
+  "directions": {
+    "N": "북쪽",
+    "NE": "북동쪽",
+    "E": "동쪽",
+    "SE": "남동쪽",
+    "S": "남쪽",
+    "SW": "남서쪽",
+    "W": "서쪽",
+    "NW": "북서쪽"
   }
 }

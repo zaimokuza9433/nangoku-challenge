@@ -180,9 +180,9 @@
   <div>
     <span class="kicker">オープンデータ × 生成 AI のプロトタイプ</span>
     <h1><span class="nb">空港から宿まで。</span><br><span class="nb">警報時は、</span><span class="nb"><span class="hl">宿から<span class="red">避難場所</span>まで。</span></span></h1>
-    <p class="lead">宿のサイトに貼る、訪日客向けの 4 か国語カードです。ふだんは空港からの行き方を、警報が出ると同じカードが近くの避難場所を案内します。避難場所も交通も公開データから作ります。<br><b style="color:var(--yellow)">このデモでは、警報を再現して動かしています。</b></p>
+    <p class="lead">宿のサイトに貼る、訪日客向けの多言語カードです（英語・中国語 2 種・韓国語・日本語）。ふだんは空港からの行き方を、警報が出ると同じカードが近くの避難場所を案内します。避難場所も交通も公開データから作ります。<br><b style="color:var(--yellow)">このデモでは、警報を再現して動かしています。</b></p>
     <div class="facts">
-      <div><span class="num">4<small>言語</small></span><span>英語・簡体字・繁体字・韓国語</span></div>
+      <div><span class="num">5<small>言語</small></span><span>英語・簡体字・繁体字・韓国語・日本語</span></div>
       <div><span class="num">0<small>回</small></span><span>宿がページを書き換える回数</span></div>
       <div><span class="num">3<small>種</small></span><span>公開データ（避難・交通・3D）</span></div>
     </div>
@@ -197,8 +197,8 @@
       <button data-m="normal" class="on">ふだん</button><button data-m="alert_tsunami" class="alert">津波警報が出たら</button><button data-m="alert_water" class="alert">大雨警報が出たら</button>
     </div>
     <div class="phone" id="phone"><iframe id="live" title="カードの実物" loading="eager"></iframe></div>
-    <div class="langs" id="langs"><button data-l="en" class="on">EN</button><button data-l="zh-Hans">简</button><button data-l="zh-Hant">繁</button><button data-l="ko">한</button></div>
-    <div class="hint">高知市の実在の住所で作ったカード（宿の名前は架空）</div>
+    <div class="langs" id="langs"><button data-l="en" class="on">EN</button><button data-l="zh-Hans">简</button><button data-l="zh-Hant">繁</button><button data-l="ko">한</button><button data-l="ja">日</button></div>
+    <div class="hint">宿の名前と位置は OpenStreetMap の実在のホテル。カードは宿が作成・提供しているものではありません</div>
   </div>
 </div></div>
 
@@ -223,7 +223,7 @@
     <span class="no">01</span>
     <div class="txt">
       <span class="when">予約前 ── 宣伝</span>
-      <h3>「空港からバス 1 本、降りて徒歩 2 分」を 4 か国語で。</h3>
+      <h3>「空港からバス 1 本、降りて南西へ徒歩 2 分」を 5 言語で。</h3>
       <p>宿は住所を入れるだけ。空港バスの所要時間と便数、最寄りの電停は時刻表の公開データ（GTFS-JP）から計算します。停留所名は事業者が公開している英語表記を使い、AI に固有名詞を訳させません。</p>
     </div>
     <div class="pic"><img src="/static/img/card_normal.jpg" alt="平時のカード。地図と、空港から宿までの行き方" loading="lazy"></div>
@@ -234,7 +234,7 @@
     <div class="txt">
       <span class="when blk">滞在中 ── 客室の案内</span>
       <h3>フロントと客室に QR。電波がなくても開ける。</h3>
-      <p>同じカードを QR で客室に掲示。「端末に保存」を押せば 1 枚のファイルになり、通信が止まっても読めます。どの言語で、どこから開かれたか（QR・宿のサイト）は、地域ダッシュボードに数として返ります。</p>
+      <p>同じカードを QR で客室に掲示。カードの「3D で見る」から、宿と避難場所を PLATEAU の建物の上で立体的に確かめられます。「端末に保存」を押せば 1 枚のファイルになり、通信が止まっても読めます。どの言語で、どこから開かれたか（QR・宿のサイト）は、地域ダッシュボードに数として返ります。</p>
     </div>
     <div class="pic"><div class="qrbox"><div id="qr" aria-label="カードを開く QR コード"></div><div><b>Scan for access &amp; safety</b><br><span style="font-size:14px;color:#5f5f5f">English / 简体中文 / 繁體中文 / 한국어</span></div></div></div>
   </div>
@@ -261,14 +261,14 @@
     <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v4H4zm0 6h16v4H4zm0 6h10v4H4z"/></svg></div>
       <h4>根拠に番号を振る</h4><p>F1, F2… の番号付きで AI に渡す。座標や他の情報は渡さない</p></div>
     <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8l11-11-3.8-3.8zm17.7-10.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg></div>
-      <h4>AI は文章だけ</h4><p>4 か国語の自然な文に。1 文ごとに根拠の番号を付けさせる</p></div>
+      <h4>AI は文章だけ</h4><p>5 言語の自然な文に。1 文ごとに根拠の番号を付けさせる</p></div>
     <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 3 6v6c0 5 3.8 9.3 9 10 5.2-.7 9-5 9-10V6zm-1 14-4-4 1.4-1.4L11 13.2l5.6-5.6L18 9z"/></svg></div>
       <h4>機械で照合する</h4><p>数字・名前・禁止語（安全・保証）・書き漏らしを確認</p></div>
     <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v16H4zm2 2v12h12V6zm2 2h8v2H8zm0 4h8v2H8z"/></svg></div>
       <h4>通らなければ定型文</h4><p>その言語だけ差し替えて出す。理由は記録に残す</p></div>
   </div>
   <div class="proof">
-    <div><span class="num" id="pass-rate">39<small> / 40</small></span><p>照合通過率。デモの宿 10 軒の平時のカード（4 言語）のうち、AI の文がそのまま照合を通った枚数（2026-12-23 実測）。通らなかった 1 枚は定型文に差し替え</p></div>
+    <div><span class="num" id="pass-rate">37<small> / 40</small></span><p>照合通過率。デモの宿 8 軒の平時のカード（5 言語）のうち、AI の文がそのまま照合を通った枚数（2026-12-23 実測）。通らなかった 3 枚は定型文に差し替え</p></div>
     <div><span class="num">120<small> 枚</small></span><p>警報時のカード。避難案内の中心なので AI は使わず、定型文に固定している</p></div>
     <div><span class="num">0<small> 回</small></span><p>カードを見る人が増えたときに AI を呼ぶ回数。カードは作り置きして配る</p></div>
   </div>
@@ -313,9 +313,10 @@
     <li>指定緊急避難場所データ・住所検索・地理院タイル（国土地理院）</li>
     <li>空港連絡バス・路面電車・路線バスの GTFS-JP（とさでん交通、高知駅前観光／CC BY 4.0）</li>
     <li>3D 都市モデル（Project PLATEAU）高知市 2023 年度（国土交通省）</li>
+    <li>宿の名前・英語名・位置: © OpenStreetMap contributors（ODbL）</li>
   </ul>
   <h5>このサイトについて</h5>
-  <p>エンジニア採用課題として作ったプロトタイプです。宿の名前はすべて架空で、住所・避難場所・交通は実在のデータです。警報は再現ボタンで動かしています（気象庁のデータとはまだつないでいません）。AI は OpenRouter 経由の Claude Haiku 5.5。</p>
+  <p>エンジニア採用課題として作ったプロトタイプです。宿の名前と位置は OpenStreetMap に登録されている実在のホテルですが、カードは宿が作成・提供しているものではありません。避難場所・交通は公開データです。警報は再現ボタンで動かしています（気象庁のデータとはまだつないでいません）。AI は OpenRouter 経由の Claude Haiku 5.5。</p>
 </div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>

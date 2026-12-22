@@ -30,9 +30,9 @@
     "一定"
   ],
   "templates": {
-    "airport_direct": "從{from_en}（{from}）搭乘機場巴士到{to_en}（{to}），約{minutes}分鐘，平日每天{trips_per_weekday}班。下車後步行約{walk_min}分鐘（直線距離{walk_m}公尺）。",
+    "airport_direct": "從{from_en}（{from}）搭乘機場巴士到{to_en}（{to}），約{minutes}分鐘，平日每天{trips_per_weekday}班。下車後往{walk_dir_local}步行約{walk_min}分鐘（直線距離{walk_m}公尺）。",
     "airport_none": "旅館{radius_m}公尺範圍內沒有機場直達巴士的站牌。",
-    "stop": "最近的{mode_of_transport_local}站：{name}（{name_en}），步行約{walk_min}分鐘（直線距離{walk_m}公尺）。",
+    "stop": "最近的{mode_of_transport_local}站：{name}（{name_en}），從那裡往{walk_dir_local}步行約{walk_min}分鐘（直線距離{walk_m}公尺）。",
     "shelter": "{disasters_local}時：{name}，步行約{walk_min}分鐘（直線距離{distance_m}公尺）。",
     "shelter_none": "{disasters_local}：{radius_km}公里內沒有指定避難場所，請確認市政府的指引。",
     "owner_note": "{text}",
@@ -69,6 +69,19 @@
     "l_bus": "公車",
     "l_no_direct": "沒有機場直達巴士",
     "drill": "演練（展示）——這不是真實的警報。",
-    "map_note": "圖中的線是直線，不是步行路線。"
+    "map_note": "圖中的線是直線，不是步行路線。",
+    "not_by_inn": "展示：本卡片並非該飯店製作或提供。",
+    "to_inn": "前往飯店",
+    "view3d": "3D 檢視"
+  },
+  "directions": {
+    "N": "北",
+    "NE": "東北",
+    "E": "東",
+    "SE": "東南",
+    "S": "南",
+    "SW": "西南",
+    "W": "西",
+    "NW": "西北"
   }
 }

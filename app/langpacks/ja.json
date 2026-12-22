@@ -1,0 +1,86 @@
+{
+  "code": "ja",
+  "label": "日本語",
+  "html_lang": "ja",
+  "headings": {
+    "access": "アクセス",
+    "shelter": "災害のときは",
+    "note": "宿より"
+  },
+  "alerts": {
+    "alert_water": "大雨・洪水の警報が出ています。避難が必要なときの行き先:",
+    "alert_tsunami": "津波の警報が出ています。すぐに高い場所か津波の避難場所へ移動してください:",
+    "alert_quake": "地震の情報が出ています。避難が必要なときの行き先:"
+  },
+  "disasters": {
+    "洪水": "洪水",
+    "崖崩れ・土石流・地滑り": "崖崩れ・土石流・地滑り",
+    "高潮": "高潮",
+    "地震": "地震",
+    "津波": "津波",
+    "大規模な火事": "大規模な火事",
+    "内水氾濫": "内水氾濫",
+    "火山現象": "火山現象"
+  },
+  "banned": [
+    "安全",
+    "保証",
+    "必ず",
+    "絶対"
+  ],
+  "templates": {
+    "airport_direct": "{from}から空港連絡バスで{to}まで約{minutes}分、平日は1日{trips_per_weekday}便です。降りたら{walk_dir_local}へ徒歩約{walk_min}分（直線距離{walk_m}m）です。",
+    "airport_none": "宿から{radius_m}m以内に、空港からの直通バスの停留所はありません。",
+    "stop": "最寄りの{mode_of_transport_local}の停留所: {name}。宿は{walk_dir_local}へ徒歩約{walk_min}分（直線距離{walk_m}m）です。",
+    "shelter": "{disasters_local}のとき: {name}、徒歩約{walk_min}分（直線距離{distance_m}m）。",
+    "shelter_none": "{disasters_local}: {radius_km}km以内に指定された避難場所はありません。市の案内を確認してください。",
+    "owner_note": "{text}",
+    "alert": "{alert_local}"
+  },
+  "transport": {
+    "路面電車": "路面電車",
+    "路線バス": "路線バス"
+  },
+  "directions": {
+    "N": "北",
+    "NE": "北東",
+    "E": "東",
+    "SE": "南東",
+    "S": "南",
+    "SW": "南西",
+    "W": "西",
+    "NW": "北西"
+  },
+  "ui": {
+    "straight_line": "徒歩の時間は直線距離からの目安です。実際の道のりはもっと長くなります。",
+    "check_city": "市と気象庁の最新の情報に従ってください。",
+    "under_review": "確認中",
+    "sources": "出典",
+    "feedback_q": "このカードは分かりやすかったですか？",
+    "feedback_good": "はい",
+    "feedback_bad": "いいえ",
+    "feedback_wrong": "情報が違う",
+    "feedback_placeholder": "分かりにくい点や違う点を教えてください（何語でも）",
+    "feedback_send": "送る",
+    "feedback_thanks": "ありがとうございます。宿で確認します。",
+    "save": "この端末に保存",
+    "alert_unknown": "最新の警報を確かめられません。気象庁のサイトで確認してください。",
+    "u_min": "分",
+    "u_walk": "徒歩",
+    "u_trips": "便 / 平日",
+    "u_ride": "乗車",
+    "l_airport_bus": "空港連絡バス",
+    "l_inn": "宿",
+    "l_none": "近くに指定の避難場所なし",
+    "l_from_inn": "宿より",
+    "l_notes": "注記",
+    "l_tram": "路面電車",
+    "l_bus": "路線バス",
+    "l_no_direct": "空港からの直通バスなし",
+    "drill": "訓練（デモ）表示 ── 実際の警報ではありません。",
+    "map_note": "地図の線は直線です。実際の道順ではありません。",
+    "not_by_inn": "デモ：この宿が作成・提供しているものではありません。",
+    "to_inn": "宿へ",
+    "view3d": "3D で見る"
+  }
+}

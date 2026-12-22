@@ -30,3 +30,16 @@ def tile_xy(lat: float, lon: float, z: int) -> tuple[int, int]:
     lat_r = math.radians(lat)
     y = int((1.0 - math.log(math.tan(lat_r) + 1 / math.cos(lat_r)) / math.pi) / 2.0 * n)
     return x, y
+
+
+DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+
+
+def bearing8(lat1: float, lon1: float, lat2: float, lon2: float) -> str:
+    """地点 1 から地点 2 への方角を 8 方位で返す（停留所から宿へ「北東へ歩く」の案内に使う）。"""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dl = math.radians(lon2 - lon1)
+    x = math.sin(dl) * math.cos(p2)
+    y = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
+    deg = (math.degrees(math.atan2(x, y)) + 360) % 360
+    return DIRECTIONS[int((deg + 22.5) // 45) % 8]

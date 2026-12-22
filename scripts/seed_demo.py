@@ -1,4 +1,8 @@
-"""デモ用の宿を登録し、カードを作る。住所は実在、宿の名前は架空。
+"""デモ用の宿を登録し、カードを作る。
+
+宿は OpenStreetMap に登録されている高知市中心部のホテルのうち、英語名（name:en）があるもの。
+名前・英語名・位置は OSM の登録どおりで、作り足さない（2026-12-23 に Overpass API で取得）。
+カードには各言語で「宿が作成・提供しているものではない」と表示する。宿の一言（owner_note）は付けない。
 
 使い方: python scripts/seed_demo.py http://localhost:8000 [合言葉]
 すでに同じ名前の宿があれば飛ばす。
@@ -8,37 +12,32 @@ import time
 
 import httpx
 
-# （名前, 住所）。名前は架空。避難場所が重なる住所を混ぜ、地域ダッシュボードで「集中」が見えるようにしている
+# (日本語名, 英語名, 緯度, 経度, OSM の ID)。© OpenStreetMap contributors（ODbL）
 INNS = [
-    ("（デモ）はりまや橋近くの宿", "高知県高知市はりまや町一丁目", "朝の日曜市まで歩いて行けます。"),
-    ("（デモ）高知駅前の宿", "高知県高知市栄田町二丁目", ""),
-    ("（デモ）帯屋町の宿", "高知県高知市帯屋町一丁目", ""),
-    ("（デモ）本町の宿", "高知県高知市本町二丁目", ""),
-    ("（デモ）九反田の宿", "高知県高知市九反田", ""),
-    ("（デモ）南はりまや町の宿", "高知県高知市南はりまや町二丁目", ""),
-    ("（デモ）北本町の宿", "高知県高知市北本町一丁目", ""),
-    ("（デモ）知寄町の宿", "高知県高知市知寄町二丁目", ""),
-    ("（デモ）上町の宿", "高知県高知市上町二丁目", ""),
-    ("（デモ）桟橋通の宿", "高知県高知市桟橋通三丁目", ""),
+    ("西鉄イン高知はりまや橋", "Nishitetsu Inn Kochi Harimayabashi", 33.55986, 133.5423, "way/120112583"),
+    ("リッチモンドホテル高知", "Richmond Hotel Kochi", 33.56106, 133.5398, "node/1397173636"),
+    ("コンフォートホテル 高知", "Comfort Hotel Kochi", 33.56582, 133.54585, "way/371671681"),
+    ("東横イン", "Toyoko Inn", 33.55939, 133.53673, "way/583101430"),
+    ("高知グリーンホテル はりまや橋", "Green Hotel", 33.56314, 133.54301, "node/13879333225"),
+    ("高知パシフィックホテル", "Kochi Pacific Hotel", 33.56525, 133.54385, "way/371671561"),
+    ("高知ホテル", "Kochi Hotel", 33.56583, 133.54325, "way/184300922"),
+    ("En Hostel & Bar", "En Hostel & Bar", 33.56306, 133.54752, "node/11544133270"),  # OSM に日本語名の登録なし
 ]
 
 
 def main(base: str, passcode: str) -> None:
-    c = httpx.Client(base_url=base, timeout=300, headers={"X-Demo-Passcode": passcode})
+    c = httpx.Client(base_url=base, timeout=600, headers={"X-Demo-Passcode": passcode})
     have = {f["name"] for f in c.get("/api/facilities").raise_for_status().json()}
-    for name, addr, note in INNS:
+    for name, name_en, lat, lon, _osm in INNS:
         if name in have:
             print(f"飛ばす（登録済み）: {name}")
             continue
-        g = c.get("/api/geocode", params={"q": addr}).raise_for_status().json()
-        if not g:
-            print(f"住所が見つからない: {addr}")
-            continue
-        f = c.post("/api/facilities", json={"name": name, "lat": g[0]["lat"], "lon": g[0]["lon"], "owner_note": note}).raise_for_status().json()
+        f = c.post("/api/facilities", json={"name": name, "name_en": name_en, "lat": lat, "lon": lon, "owner_note": ""}).raise_for_status().json()
         t = time.time()
         r = c.post(f"/api/facilities/{f['id']}/cards").raise_for_status().json()
-        fallback = [(x["language"], x["mode"]) for x in r["results"] if x["method"] != "ai"]
-        print(f"{name}: id={f['id']} {time.time() - t:.0f} 秒、定型文 {len(fallback)} 枚 {fallback}")
+        m = [x["method"] for x in r["results"]]
+        fallback = [(x["language"], x["mode"]) for x in r["results"] if x["method"] == "template"]
+        print(f"{name}: id={f['id']} {time.time() - t:.0f} 秒、AI {m.count('ai')} 枚・定型文に差し替え {len(fallback)} 枚 {fallback}・警報時の定型文 {m.count('fixed')} 枚")
 
 
 if __name__ == "__main__":

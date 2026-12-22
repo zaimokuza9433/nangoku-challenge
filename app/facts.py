@@ -6,7 +6,7 @@ import hashlib
 import json
 from datetime import date
 
-from app.geo import round10, walk_minutes
+from app.geo import bearing8, round10, walk_minutes
 from app.sources import shelters
 
 # 表示モードと、先頭に出す災害種別（仕様 4.2）
@@ -41,11 +41,13 @@ def collect(region: dict, transit, lat: float, lon: float, owner_note: str = "",
     if air.get("found"):
         air["walk_distance_m"] = round10(air["walk_distance_m"])
         air["walk_min"] = walk_minutes(air["walk_distance_m"], mpm)
+        air["walk_dir"] = bearing8(air["to_lat"], air["to_lon"], lat, lon)  # 降りた停留所から宿への方角
     stops = transit.nearest_stops(lat, lon, params["stop_radius_m"])
     for s in stops:
         s["distance_m"] = round10(s["distance_m"])
         s["walk_min"] = walk_minutes(s["distance_m"], mpm)
         s["name_en"] = s["name_en"] or transit.name_en(s["name"])
+        s["walk_dir"] = bearing8(s["lat"], s["lon"], lat, lon)  # 停留所から宿への方角
 
     return {
         "location": {"lat": lat, "lon": lon},
@@ -101,12 +103,13 @@ def facts_for_mode(raw: dict, mode: str) -> list[dict]:
         if a.get("found"):
             add("airport_direct", f"airport:{a['to']}", **{"from": a["from"], "from_en": a["from_en"], "to": a["to"], "to_en": a["to_en"],
                 "minutes": a["minutes"], "trips_per_weekday": a["trips_per_day"], "walk_m": a["walk_distance_m"], "walk_min": a["walk_min"],
+                "walk_dir": a["walk_dir"],
                 "operators": a["operators"], "straight_line": True})
         else:
             add("airport_none", "airport:none", **{"from": a["from"], "from_en": a["from_en"], "radius_m": raw["radius"]["stop_m"]})
         for s in raw["stops"]:
             add("stop", f"stop:{s['kind']}:{s['name']}", mode_of_transport=s["label"], name=s["name"], name_en=s["name_en"],
-                walk_m=s["distance_m"], walk_min=s["walk_min"], straight_line=True)
+                walk_m=s["distance_m"], walk_min=s["walk_min"], walk_dir=s["walk_dir"], straight_line=True)
         if raw["owner_note"]:
             add("owner_note", "owner_note", text=raw["owner_note"], source="宿より")
     return facts
