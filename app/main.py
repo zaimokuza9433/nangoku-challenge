@@ -360,7 +360,8 @@ def region_overview():
         inns.append({
             "id": f["id"], "name": f["name"], "lat": f["lat"], "lon": f["lon"],
             "ready": card is not None,
-            "cards": len(cards), "ai_cards": sum(c["method"] == "ai" for c in cards),
+            # 照合通過率は AI を使うカード（平時）だけで数える。警報時は定型文に固定なので分母に入れない
+            "cards": sum(c["method"] != "fixed" for c in cards), "ai_cards": sum(c["method"] == "ai" for c in cards),
             "targets": targets, "flags": len(flags),
             "feedback_new": fb.get(f["id"], {}).get("new", 0),
             "views": sum(by_lang.values()), "views_by_lang": by_lang,

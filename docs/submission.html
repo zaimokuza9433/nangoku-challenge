@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Access &amp; Safety Cards｜提出資料</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif; color: #1d1d1d; font-size: 10.3pt; line-height: 1.65; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  header.band { background: #141414; color: #fff; padding: 10px 14px; border-bottom: 5px solid #ffd100; display: flex; justify-content: space-between; align-items: baseline; }
+  header.band b { font-size: 12pt; letter-spacing: .04em; } header.band b i { color: #ffd100; font-style: normal; }
+  header.band span { font-size: 8.5pt; color: #cfcfcf; }
+  h1 { font-size: 21pt; line-height: 1.35; margin: 14px 0 6px; }
+  h1 .y { background: linear-gradient(transparent 60%, #ffd100 60%); }
+  h2 { font-size: 13pt; margin: 14px 0 6px; padding-left: 8px; border-left: 6px solid #ffd100; }
+  p { margin: 4px 0 6px; }
+  .lead { font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.3pt; margin: 4px 0 8px; }
+  th, td { border-bottom: 1px solid #d9d6cf; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { border-bottom: 2px solid #141414; white-space: nowrap; }
+  .links td:first-child { white-space: nowrap; font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  img { width: 100%; display: block; border: 1px solid #ccc; }
+  .cap { font-size: 8.3pt; color: #5f5f5f; margin: 2px 0 6px; }
+  .scene b { display: inline-block; font-size: 9pt; padding: 0 6px; color: #fff; background: #00703c; }
+  .scene.blk b { background: #141414; color: #ffd100; } .scene.red b { background: #c8102e; }
+  .scene p { font-size: 9.4pt; }
+  .num { font-size: 22pt; font-weight: 800; line-height: 1; }
+  .num small { font-size: 10pt; }
+  .box { border-left: 6px solid #c8102e; background: #fff3f4; padding: 6px 10px; font-size: 9.4pt; }
+  .flow { display: flex; gap: 0; margin: 6px 0; }
+  .flow div { flex: 1; padding: 6px 8px; border: 2px solid #141414; margin-left: -2px; font-size: 8.8pt; }
+  .flow div b { display: block; font-size: 9.6pt; }
+  .flow div:nth-child(3) { background: #ffd100; } .flow div:nth-child(4) { background: #e8f3ec; }
+  ul { margin: 2px 0 6px; padding-left: 18px; } li { margin: 1px 0; }
+  .note { font-size: 8.3pt; color: #5f5f5f; }
+</style>
+</head>
+<body>
+
+<!-- 1 ページ目: 何を作ったか -->
+<div class="page">
+  <header class="band"><b>ACCESS <i>&amp;</i> SAFETY CARDS</b><span>エンジニア採用課題　提出資料　2026-12-23</span></header>
+  <h1>空港から宿まで。<br>警報時は、<span class="y">宿から避難場所まで。</span></h1>
+  <p class="lead">宿が自分のサイトに貼る、訪日客向けの 4 か国語カード（英語・簡体字・繁体字・韓国語）のプロトタイプです。ふだんは空港からの行き方を案内し、警報が出ると同じカードが近くの避難場所の案内に切り替わります。避難場所・交通・3D 都市モデルは公開データから作り、生成 AI は文章を書くことにだけ使います。</p>
+
+  <table class="links">
+    <tr><td>デモ</td><td>https://nangoku.metaverse-tech.com　（トップとカードは合言葉なしで見られます）</td></tr>
+    <tr><td>地域ダッシュボード</td><td>https://nangoku.metaverse-tech.com/dashboard　合言葉: 【別途お知らせします】</td></tr>
+    <tr><td>ソースコード</td><td>https://github.com/zaimokuza9433/nangoku-challenge</td></tr>
+  </table>
+
+  <h2>誰の、どんな困りごとか</h2>
+  <p>訪日客は予約前に「空港からどう行くか」は調べますが、「地震や大雨のときどこへ逃げるか」は調べません。災害が起きてから、慣れない土地で日本語の情報を探すことになります。避難情報は、ふだんから目に入る場所にないと役に立ちません。そこで、訪日客が予約前に必ず見る宿のページに、アクセス案内と並べて置きます。宿にとってはアクセス案内が集客の材料になり、貼る理由があるので防災情報も一緒に広まります。</p>
+
+  <h2>一枚のカードが、場面で役割を変える</h2>
+  <div class="cols3">
+    <div class="scene"><b>予約前 ── 宣伝</b><p>空港バスの所要時間・便数、最寄りの電停を 4 か国語で。停留所名は交通事業者が公開している英語表記を使う。</p></div>
+    <div class="scene blk"><b>滞在中 ── 客室の案内</b><p>フロントや客室に QR。「端末に保存」で 1 枚のファイルになり、通信が止まっても読める。</p></div>
+    <div class="scene red"><b>警報時 ── 避難案内</b><p>宿がページを書き換えなくても、災害の種類に合った避難場所を先頭に出す。デモでは警報を再現して動かす。</p></div>
+  </div>
+  <img src="img/01_top_tsunami.jpg" alt="トップページ" style="max-height:98mm;object-fit:cover;object-position:top">
+  <p class="cap">トップページ。「津波警報が出たら」を押すと、実物のカードが英語の避難案内に切り替わる（再現中は「訓練表示・実際の警報ではありません」を出す）</p>
+</div>
+
+<!-- 2 ページ目: 工夫と限界 -->
+<div class="page">
+  <header class="band"><b>ACCESS <i>&amp;</i> SAFETY CARDS</b><span>工夫したところ ── AI に事実を書かせない</span></header>
+  <h2>AI には文章を書かせるだけ。事実は書かせない</h2>
+  <div class="flow">
+    <div><b>公開データ</b>避難場所・空港バス・電停。距離と徒歩分数は計算</div>
+    <div><b>根拠に番号</b>F1, F2… を付けて AI に渡す</div>
+    <div><b>AI は文章だけ</b>1 文ごとに根拠の番号を付けさせる</div>
+    <div><b>機械で照合</b>数字と単位・名前・災害名・禁止語・書き漏らし</div>
+    <div><b>通らなければ定型文</b>その言語だけ差し替え、理由を記録</div>
+  </div>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>実測（2026-12-23、公開サーバー）</th><th></th></tr>
+        <tr><td>平時のカードの照合通過率</td><td><span class="num">39<small> / 40 枚</small></span></td></tr>
+        <tr><td>照合で止めて定型文にしたもの</td><td>1 枚（避難場所の名前をそのまま書かなかった）</td></tr>
+        <tr><td>警報時のカード</td><td>120 枚すべて定型文（AI を使わない）</td></tr>
+        <tr><td>閲覧が増えたときに AI を呼ぶ回数</td><td>0 回（カードは作り置き）</td></tr>
+      </table>
+      <p class="box"><b>照合の限界と、そこからの判断。</b>開発中、津波のカードで AI が距離と徒歩時間を書き落とし、最初の照合は素通りさせました。外部のレビューでは、距離と時間の入れ替えや災害名の誤りも通ることが分かりました。どちらも照合に足しましたが、文の意味まで機械で保証することはできません。そこで<b>警報時の避難案内は定型文に固定</b>し、AI は平時の案内と訪日客の声の翻訳に使う、と任せる範囲を決め直しました。</p>
+      <h2>ほかの工夫</h2>
+      <ul>
+        <li>避難場所の名前は、どの言語でも日本語を残す（現地の看板と照らし合わせるため）</li>
+        <li>災害の種類ごとに指定が違う避難場所を、種類ごとに案内する。近くに指定がなければ「指定なし」と書き、「安全」とは書かない</li>
+        <li>訪日客の声は AI が訳して仕分けるが、反映は宿の担当者の承認後。公開データは書き換えず、誤りの報告は「確認中」の印だけ</li>
+        <li>訪日客の自由記述はデータとして扱い、指示には従わせない（プロンプトインジェクション対策）</li>
+      </ul>
+    </div>
+    <div>
+      <img src="img/02_card_normal_en.jpg" alt="平時のカード" style="max-height:108mm;object-fit:cover;object-position:top">
+      <p class="cap">平時のカード（英語）。数字はデータから計算した値で、地図の線は直線距離</p>
+      <img src="img/03_card_tsunami_ko.jpg" alt="津波警報時のカード" style="max-height:62mm;object-fit:cover;object-position:top">
+      <p class="cap">津波警報の再現（韓国語）。訓練表示を出し、避難場所を地図より上に。警報時は定型文</p>
+    </div>
+  </div>
+</div>
+
+<!-- 3 ページ目: 地域・技術・拡張 -->
+<div class="page">
+  <header class="band"><b>ACCESS <i>&amp;</i> SAFETY CARDS</b><span>地域で見る・技術構成・本番にするなら</span></header>
+  <h2>地域ダッシュボード（観光協会・自治体向け）</h2>
+  <img src="img/04_dashboard_3d_flood.jpg" alt="地域ダッシュボードの 3D" style="max-height:72mm;object-fit:cover;object-position:top">
+  <p class="cap">大雨・洪水を再現したところ（手元の環境で撮影。上段の数字は手元のもの）。国土交通省 PLATEAU の建物と洪水浸水想定区域の上に、宿（黄）から案内先の避難場所への線。デモの宿 10 軒は名前が架空、住所は実在</p>
+  <p>警報を再現すると、地域のすべての宿のカードが避難モードに切り替わり、どの宿がどの避難場所へ客を案内しているかが線でつながります。同じ避難場所を案内している宿の数も数えます（実際の避難者数や収容能力は分からないので、それらのデータと合わせるのが次の段階）。閲覧数は本物の閲覧だけを記録します。</p>
+
+  <div class="cols">
+    <div>
+      <h2>使ったデータ・技術</h2>
+      <table>
+        <tr><td>避難場所・住所検索・地図</td><td>国土地理院（指定緊急避難場所データ、住所検索 API、地理院タイル）</td></tr>
+        <tr><td>交通</td><td>GTFS-JP（とさでん交通、高知駅前観光／CC BY 4.0）</td></tr>
+        <tr><td>3D</td><td>PLATEAU 高知市 2023 年度（建物、洪水浸水想定区域）、CesiumJS</td></tr>
+        <tr><td>AI</td><td>OpenRouter 経由の Claude Haiku 5.5（版を固定）</td></tr>
+        <tr><td>アプリ</td><td>Python・FastAPI・SQLite、HTML と素の JavaScript、Leaflet。テスト 19 件</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>拡張を見すえた作り</h2>
+      <ul>
+        <li><b>作るのと見せるのを分ける。</b>カードは施設 × 言語 × 表示モードごとに作り置く。根拠・プロンプト・モデル・用語集の版が同じなら作り直さない</li>
+        <li><b>地域は設定で足す。</b>住所検索・避難場所・交通・警報を差し替えられる部品にした。避難場所と照合は全国共通で、東京は交通の部品を足すだけ</li>
+        <li><b>何から作ったかを記録。</b>データの版が変わったら、根拠が変わったカードだけを作り直す</li>
+      </ul>
+    </div>
+  </div>
+  <h2>本番にするなら</h2>
+  <ul>
+    <li>気象庁の警報データとの接続（取得先の確認が必要）と、地域ごとの警報状態の配信</li>
+    <li>カードを静的ファイルにして CDN から配る（プロトタイプは閲覧のたびに SQLite から読んでいる）</li>
+    <li>宿の担当者のログインと権限、データの定期取り込みと有効期限の監視</li>
+    <li>中国語・韓国語の定型文のネイティブ確認、収容人数データとの組み合わせ</li>
+    <li>詳しくは GitHub の README と docs/（plan・spec・notes）に</li>
+  </ul>
+</div>
+
+</body>
+</html>
