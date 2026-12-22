@@ -42,11 +42,11 @@ const params = new URLSearchParams(location.search);
 const lang = params.get("lang") || "en";
 const CESIUM = "https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium";
 const T = {
-  en: { title: "3D view", inn: "Hotel", note: "Buildings: PLATEAU 3D city model (MLIT). Lines are straight lines, not walking routes." },
-  "zh-Hans": { title: "3D 视图", inn: "酒店", note: "建筑：PLATEAU 三维城市模型（国土交通省）。线为直线，不是步行路线。" },
-  "zh-Hant": { title: "3D 檢視", inn: "飯店", note: "建築：PLATEAU 3D 城市模型（國土交通省）。線為直線，不是步行路線。" },
-  ko: { title: "3D 보기", inn: "숙소", note: "건물: PLATEAU 3D 도시 모델(국토교통성). 선은 직선이며 실제 도보 경로가 아닙니다." },
-  ja: { title: "3D で見る", inn: "宿", note: "建物: 3D 都市モデル PLATEAU（国土交通省）。線は直線で、実際の道順ではありません。" },
+  en: { title: "3D view", inn: "Hotel", note: "Buildings: PLATEAU 3D city model (MLIT). Lines: walking routes from OpenStreetMap." },
+  "zh-Hans": { title: "3D 视图", inn: "酒店", note: "建筑：PLATEAU 三维城市模型（国土交通省）。线：OpenStreetMap 的步行路线。" },
+  "zh-Hant": { title: "3D 檢視", inn: "飯店", note: "建築：PLATEAU 3D 城市模型（國土交通省）。線：OpenStreetMap 的步行路線。" },
+  ko: { title: "3D 보기", inn: "숙소", note: "건물: PLATEAU 3D 도시 모델(국토교통성). 선: OpenStreetMap 도보 경로." },
+  ja: { title: "3D で見る", inn: "宿", note: "建物: 3D 都市モデル PLATEAU（国土交通省）。線: OpenStreetMap の歩行経路。" },
 }[lang] || {};
 
 function loadScript(src) { return new Promise((ok, ng) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = ng; document.head.append(e); }); }
@@ -117,7 +117,8 @@ function el(tag, attrs = {}, ...kids) { const e = document.createElement(tag); f
     const p = pts[s.key]; if (!p) return;
     viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(p.lon, p.lat, 50), cylinder: { length: 100, topRadius: 8, bottomRadius: 8, material: col.withAlpha(.85) } });
     viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(p.lon, p.lat, 115), label: { text: `${String.fromCharCode(65 + i)}  ${s.walk_min} ${ui.u_min}`, font: "700 15px sans-serif", fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: col, disableDepthTestDistance: Number.POSITIVE_INFINITY } });
-    viewer.entities.add({ polyline: { positions: Cesium.Cartesian3.fromDegreesArrayHeights([f.lon, f.lat, 3, p.lon, p.lat, 3]), width: 6, material: new Cesium.PolylineDashMaterialProperty({ color: col, dashLength: 14 }) } });
+    const line = (p.route || [[f.lat, f.lon], [p.lat, p.lon]]).flatMap(([la, lo]) => [lo, la, 3]);  // 経路があれば道に沿った線
+    viewer.entities.add({ polyline: { positions: Cesium.Cartesian3.fromDegreesArrayHeights(line), width: 7, material: p.route ? col : new Cesium.PolylineDashMaterialProperty({ color: col, dashLength: 14 }) } });
   });
   if (mode === "normal") {
     for (const p of data.points.filter(p => p.kind !== "shelter" && p.kind !== "inn")) {

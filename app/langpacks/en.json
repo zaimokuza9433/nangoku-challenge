@@ -30,10 +30,10 @@
     "\bdefinitely\b"
   ],
   "templates": {
-    "airport_direct": "From {from_en}, take the airport bus to {to_en} ({to}). It takes about {minutes} min, with {trips_per_weekday} buses on a weekday. From the stop, walk {walk_dir_local} about {walk_min} min ({walk_m} m in a straight line).",
+    "airport_direct": "From {from_en}, take the airport bus to {to_en} ({to}). It takes about {minutes} min, with {trips_per_weekday} buses on a weekday. From the stop, walk {walk_dir_local} about {walk_min} min ({walk_m} m {basis_local}).",
     "airport_none": "There is no direct airport bus to a stop within {radius_m} m of the inn.",
-    "stop": "Nearest {mode_of_transport_local} stop: {name_en} ({name}). From there, walk {walk_dir_local} about {walk_min} min ({walk_m} m in a straight line).",
-    "shelter": "For {disasters_local}: {name}, about {walk_min} min on foot ({distance_m} m in a straight line).",
+    "stop": "Nearest {mode_of_transport_local} stop: {name_en} ({name}). From there, walk {walk_dir_local} about {walk_min} min ({walk_m} m {basis_local}).",
+    "shelter": "For {disasters_local}: {name}, about {walk_min} min on foot ({distance_m} m {basis_local}).",
     "shelter_none": "For {disasters_local}: no designated site within {radius_km} km. Please check the city's guidance.",
     "owner_note": "{text}",
     "alert": "{alert_local}"
@@ -43,7 +43,7 @@
     "路線バス": "bus"
   },
   "ui": {
-    "straight_line": "Walking times are estimates from straight-line distance. Actual routes are longer.",
+    "straight_line": "Walking times are estimates at 80 m per minute along the walking route (OpenStreetMap). The nearest site is chosen by straight-line distance.",
     "check_city": "Always follow the latest instructions from the city and the Japan Meteorological Agency.",
     "under_review": "Under review",
     "sources": "Sources",
@@ -69,7 +69,7 @@
     "l_bus": "Bus",
     "l_no_direct": "No direct airport bus",
     "drill": "DRILL / DEMO — This is not a real warning.",
-    "map_note": "Lines are straight lines, not walking routes.",
+    "map_note": "Lines show walking routes from OpenStreetMap. Check the way on site.",
     "not_by_inn": "Demo: not created or provided by this hotel.",
     "to_inn": "to the hotel",
     "view3d": "View in 3D"
@@ -83,5 +83,9 @@
     "SW": "southwest",
     "W": "west",
     "NW": "northwest"
+  },
+  "basis": {
+    "route": "along the walking route",
+    "straight": "in a straight line"
   }
 }

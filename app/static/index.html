@@ -224,10 +224,10 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<"
 
 function factLine(f) {
   switch (f.kind) {
-    case "airport_direct": return `空港直通: ${f.from} → ${f.to}（${f.to_en}）約 ${f.minutes} 分・平日 ${f.trips_per_weekday} 便（${f.operators.join("・")}）。停留所から徒歩 ${f.walk_min} 分（直線 ${f.walk_m}m）`;
+    case "airport_direct": return `空港直通: ${f.from} → ${f.to}（${f.to_en}）約 ${f.minutes} 分・平日 ${f.trips_per_weekday} 便（${f.operators.join("・")}）。停留所から${f.walk_dir ? " " + f.walk_dir + " へ" : ""}徒歩 ${f.walk_min} 分（${f.basis === "route" ? "道のり" : "直線"} ${f.walk_m}m）`;
     case "airport_none": return `空港からの直通便なし（${f.radius_m}m 以内）`;
-    case "stop": return `最寄りの${f.mode_of_transport}: ${f.name}${f.name_en ? `（${f.name_en}）` : ""} 徒歩 ${f.walk_min} 分（直線 ${f.walk_m}m）`;
-    case "shelter": return `${f.disasters.join("・")}: ${f.name} 徒歩 ${f.walk_min} 分（直線 ${f.distance_m}m）`;
+    case "stop": return `最寄りの${f.mode_of_transport}: ${f.name}${f.name_en ? `（${f.name_en}）` : ""} 徒歩 ${f.walk_min} 分（${f.basis === "route" ? "道のり" : "直線"} ${f.walk_m}m）`;
+    case "shelter": return `${f.disasters.join("・")}: ${f.name} 徒歩 ${f.walk_min} 分（${f.basis === "route" ? "道のり" : "直線"} ${f.distance_m}m）`;
     case "shelter_none": return `${f.disasters.join("・")}: ${f.radius_km}km 以内に指定なし`;
     case "owner_note": return `宿より: ${f.text}`;
     case "alert": return `警報: ${f.alert_ja}`;
@@ -237,7 +237,7 @@ function factLine(f) {
 function drawFacts(facts) {
   const box = $("facts"); box.replaceChildren();
   for (const f of facts) box.append(el("div", { class: "f" }, el("span", { class: "id" }, f.id), factLine(f)));
-  box.append(el("p", { class: "muted" }, "距離は直線、徒歩は 80m/分で切り上げた目安。出典: 国土地理院、GTFS-JP（とさでん交通・高知駅前観光）"));
+  box.append(el("p", { class: "muted" }, "距離は OpenStreetMap の歩行経路の道のり（取れなければ直線）、徒歩は 80m/分で切り上げた目安。出典: 国土地理院、GTFS-JP（とさでん交通・高知駅前観光）、OpenStreetMap"));
 }
 
 async function make() {

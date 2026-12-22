@@ -13,7 +13,7 @@ from app import langpacks, repo, templates
 from app.llm import LLMError
 from app.validate import validate
 
-PROMPT_VERSION = "card_v4"
+PROMPT_VERSION = "card_v5"
 PROMPT = (Path(__file__).resolve().parent / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 
 MODE_INSTRUCTION = {

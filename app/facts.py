@@ -7,7 +7,7 @@ import json
 from datetime import date
 
 from app.geo import bearing8, round10, walk_minutes
-from app.sources import shelters
+from app.sources import routing, shelters
 
 # 表示モードと、先頭に出す災害種別（仕様 4.2）
 MODES = {
@@ -23,29 +23,41 @@ def _shelter_key(p: dict) -> str:
 
 
 def collect(region: dict, transit, lat: float, lon: float, owner_note: str = "", today: date | None = None) -> dict:
-    """全モードで使う根拠の素材を集める。返り値はそのまま保存・ハッシュできる形にする。"""
+    """全モードで使う根拠の素材を集める。返り値はそのまま保存・ハッシュできる形にする。
+
+    距離と徒歩時間は、OpenStreetMap の歩行経路の道のりで出す（basis="route"）。経路が取れなければ
+    直線距離に戻す（basis="straight"）。どの避難場所が一番近いかは、直線距離で選んでいる。
+    """
     today = today or date.today()
     params = region["params"]
     mpm = params["walk_m_per_min"]
     nearest = shelters.nearest_by_disaster(lat, lon, params["shelter_radius_m"])
+    routes: dict[str, list] = {}  # 地図に引く線（fact の key ごと）。AI には渡さない
+
+    def walk(key: str, a_lat: float, a_lon: float, b_lat: float, b_lon: float, straight_m: float) -> dict:
+        r = routing.walk_route(a_lat, a_lon, b_lat, b_lon)
+        if r:
+            routes[key] = r["coords"]
+            return {"distance_m": round10(r["distance_m"]), "walk_min": walk_minutes(r["distance_m"], mpm), "basis": "route"}
+        return {"distance_m": round10(straight_m), "walk_min": walk_minutes(straight_m, mpm), "basis": "straight"}
 
     shelter_items = []
     for n, p in nearest.items():
         if p:
-            shelter_items.append({"disaster": n, "name": p["name"], "address": p["address"], "lat": p["lat"], "lon": p["lon"],
-                                  "distance_m": round10(p["distance_m"]), "walk_min": walk_minutes(p["distance_m"], mpm)})
+            item = {"disaster": n, "name": p["name"], "address": p["address"], "lat": p["lat"], "lon": p["lon"]}
+            item.update(walk(_shelter_key(item), lat, lon, p["lat"], p["lon"], p["distance_m"]))  # 宿 → 避難場所
+            shelter_items.append(item)
         else:
             shelter_items.append({"disaster": n, "name": None})
 
     air = transit.airport_direct(lat, lon, params["stop_radius_m"], today)
     if air.get("found"):
-        air["walk_distance_m"] = round10(air["walk_distance_m"])
-        air["walk_min"] = walk_minutes(air["walk_distance_m"], mpm)
+        w = walk(f"airport:{air['to']}", air["to_lat"], air["to_lon"], lat, lon, air["walk_distance_m"])  # 降りた停留所 → 宿
+        air["walk_distance_m"], air["walk_min"], air["basis"] = w["distance_m"], w["walk_min"], w["basis"]
         air["walk_dir"] = bearing8(air["to_lat"], air["to_lon"], lat, lon)  # 降りた停留所から宿への方角
     stops = transit.nearest_stops(lat, lon, params["stop_radius_m"])
     for s in stops:
-        s["distance_m"] = round10(s["distance_m"])
-        s["walk_min"] = walk_minutes(s["distance_m"], mpm)
+        s.update(walk(f"stop:{s['kind']}:{s['name']}", s["lat"], s["lon"], lat, lon, s["distance_m"]))  # 停留所 → 宿
         s["name_en"] = s["name_en"] or transit.name_en(s["name"])
         s["walk_dir"] = bearing8(s["lat"], s["lon"], lat, lon)  # 停留所から宿への方角
 
@@ -57,7 +69,8 @@ def collect(region: dict, transit, lat: float, lon: float, owner_note: str = "",
         "airport": air,
         "stops": stops,
         "owner_note": owner_note.strip(),
-        "sources": [shelters.SOURCE] + [
+        "routes": routes,
+        "sources": [shelters.SOURCE, routing.SOURCE] + [
             {"name": f"{f.operator} {f.label}（GTFS-JP）", "url": "https://gtfs-data.jp/", "credit": f"{f.operator}（CC BY 4.0）",
              "feed_version": f.version.get("feed_version", ""), "feed_end_date": f.version.get("feed_end_date", "")}
             for f in transit.feeds
@@ -93,7 +106,7 @@ def facts_for_mode(raw: dict, mode: str) -> list[dict]:
     order = {shelters.DISASTERS[n]["ja"]: i for i, n in enumerate(wanted)}
     for k, g in sorted(grouped.items(), key=lambda kv: min(order[d] for d in kv[1]["disasters"])):
         add("shelter", k, name=g["name"], disasters=g["disasters"], distance_m=g["distance_m"], walk_min=g["walk_min"],
-            straight_line=True, source="国土地理院")
+            basis=g["basis"], source="国土地理院")
     if missing:
         add("shelter_none", "shelter_none:" + ",".join(missing), disasters=missing, radius_km=raw["radius"]["shelter_km"],
             note="近くに指定なし。市町村の案内を確認")
@@ -104,12 +117,12 @@ def facts_for_mode(raw: dict, mode: str) -> list[dict]:
             add("airport_direct", f"airport:{a['to']}", **{"from": a["from"], "from_en": a["from_en"], "to": a["to"], "to_en": a["to_en"],
                 "minutes": a["minutes"], "trips_per_weekday": a["trips_per_day"], "walk_m": a["walk_distance_m"], "walk_min": a["walk_min"],
                 "walk_dir": a["walk_dir"],
-                "operators": a["operators"], "straight_line": True})
+                "operators": a["operators"], "basis": a["basis"]})
         else:
             add("airport_none", "airport:none", **{"from": a["from"], "from_en": a["from_en"], "radius_m": raw["radius"]["stop_m"]})
         for s in raw["stops"]:
             add("stop", f"stop:{s['kind']}:{s['name']}", mode_of_transport=s["label"], name=s["name"], name_en=s["name_en"],
-                walk_m=s["distance_m"], walk_min=s["walk_min"], walk_dir=s["walk_dir"], straight_line=True)
+                walk_m=s["distance_m"], walk_min=s["walk_min"], walk_dir=s["walk_dir"], basis=s["basis"])
         if raw["owner_note"]:
             add("owner_note", "owner_note", text=raw["owner_note"], source="宿より")
     return facts
@@ -124,15 +137,18 @@ def map_points(raw: dict) -> list[dict]:
 
     座標は AI に渡さない（facts には入れない）。地図を描くためだけに使う。
     """
+    routes = raw.get("routes", {})
     pts = [{"key": "inn", "kind": "inn", **raw["location"]}]
     for s in raw["shelters"]:
         if s["name"]:
             k = _shelter_key(s)
             if not any(p["key"] == k for p in pts):
-                pts.append({"key": k, "kind": "shelter", "lat": s["lat"], "lon": s["lon"]})
+                pts.append({"key": k, "kind": "shelter", "lat": s["lat"], "lon": s["lon"], "route": routes.get(k)})
     for s in raw["stops"]:
-        pts.append({"key": f"stop:{s['kind']}:{s['name']}", "kind": s["kind"], "lat": s["lat"], "lon": s["lon"]})
+        pts.append({"key": f"stop:{s['kind']}:{s['name']}", "kind": s["kind"], "lat": s["lat"], "lon": s["lon"],
+                    "route": routes.get(f"stop:{s['kind']}:{s['name']}")})
     a = raw["airport"]
     if a.get("found"):
-        pts.append({"key": f"airport:{a['to']}", "kind": "airport_stop", "lat": a["to_lat"], "lon": a["to_lon"]})
+        pts.append({"key": f"airport:{a['to']}", "kind": "airport_stop", "lat": a["to_lat"], "lon": a["to_lon"],
+                    "route": routes.get(f"airport:{a['to']}")})
     return pts

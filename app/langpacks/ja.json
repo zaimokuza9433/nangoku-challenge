@@ -29,10 +29,10 @@
     "絶対"
   ],
   "templates": {
-    "airport_direct": "{from}から空港連絡バスで{to}まで約{minutes}分、平日は1日{trips_per_weekday}便です。降りたら{walk_dir_local}へ徒歩約{walk_min}分（直線距離{walk_m}m）です。",
+    "airport_direct": "{from}から空港連絡バスで{to}まで約{minutes}分、平日は1日{trips_per_weekday}便です。降りたら{walk_dir_local}へ徒歩約{walk_min}分（{basis_local}{walk_m}m）です。",
     "airport_none": "宿から{radius_m}m以内に、空港からの直通バスの停留所はありません。",
-    "stop": "最寄りの{mode_of_transport_local}の停留所: {name}。宿は{walk_dir_local}へ徒歩約{walk_min}分（直線距離{walk_m}m）です。",
-    "shelter": "{disasters_local}のとき: {name}、徒歩約{walk_min}分（直線距離{distance_m}m）。",
+    "stop": "最寄りの{mode_of_transport_local}の停留所: {name}。宿は{walk_dir_local}へ徒歩約{walk_min}分（{basis_local}{walk_m}m）です。",
+    "shelter": "{disasters_local}のとき: {name}、徒歩約{walk_min}分（{basis_local}{distance_m}m）。",
     "shelter_none": "{disasters_local}: {radius_km}km以内に指定された避難場所はありません。市の案内を確認してください。",
     "owner_note": "{text}",
     "alert": "{alert_local}"
@@ -52,7 +52,7 @@
     "NW": "北西"
   },
   "ui": {
-    "straight_line": "徒歩の時間は直線距離からの目安です。実際の道のりはもっと長くなります。",
+    "straight_line": "徒歩の時間は、歩行経路（OpenStreetMap）の道のりを分速80mで割った目安です。一番近い避難場所は直線距離で選んでいます。",
     "check_city": "市と気象庁の最新の情報に従ってください。",
     "under_review": "確認中",
     "sources": "出典",
@@ -78,9 +78,13 @@
     "l_bus": "路線バス",
     "l_no_direct": "空港からの直通バスなし",
     "drill": "訓練（デモ）表示 ── 実際の警報ではありません。",
-    "map_note": "地図の線は直線です。実際の道順ではありません。",
+    "map_note": "地図の線は OpenStreetMap の歩行経路です。現地で確かめてください。",
     "not_by_inn": "デモ：この宿が作成・提供しているものではありません。",
     "to_inn": "宿へ",
     "view3d": "3D で見る"
+  },
+  "basis": {
+    "route": "道のり",
+    "straight": "直線距離"
   }
 }

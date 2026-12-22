@@ -303,10 +303,10 @@ function drawMap(el, card, keys, mode) {
     if (p.key === "inn" || !used.has(p.key)) continue;
     bounds.push([p.lat, p.lon]);
     if (p.kind === "shelter") {
-      L.polyline([[inn.lat, inn.lon], [p.lat, p.lon]], { color: lineColor, weight: 3, dashArray: "6 6" }).addTo(map);
+      L.polyline(p.route || [[inn.lat, inn.lon], [p.lat, p.lon]], { color: lineColor, weight: 4, opacity: .9, dashArray: p.route ? null : "6 6" }).addTo(map);
       L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: `<div class="pin shelter">${keys[p.key] || ""}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(map);
     } else {
-      L.polyline([[inn.lat, inn.lon], [p.lat, p.lon]], { color: "#141414", weight: 2, dashArray: "2 5" }).addTo(map);
+      L.polyline(p.route || [[inn.lat, inn.lon], [p.lat, p.lon]], { color: "#141414", weight: 3, opacity: .8, dashArray: p.route ? "1 6" : "2 5", lineCap: "round" }).addTo(map);
       const label = p.kind === "tram" ? ICON.tram : p.kind === "airport_stop" ? ICON.plane : ICON.bus;
       L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: `<div class="pin stop">${label}</div>`, iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(map);
     }
