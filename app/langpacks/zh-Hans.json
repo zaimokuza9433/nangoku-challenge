@@ -72,7 +72,8 @@
     "map_note": "图中的线是OpenStreetMap的步行路线，请以现场为准。",
     "not_by_inn": "演示：本卡片并非该酒店制作或提供。",
     "to_inn": "前往酒店",
-    "view3d": "3D 查看"
+    "view3d": "3D 查看",
+    "names_note": "避难场所的中文名称为AI翻译，现场标示以日文名称为准。"
   },
   "directions": {
     "N": "北",

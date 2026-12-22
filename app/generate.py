@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from app import facts as factmod
-from app import langpacks, repo, templates
+from app import langpacks, names, repo, templates
 from app.llm import LLMError
 from app.validate import validate
 
@@ -103,6 +103,10 @@ async def _one(provider, facility: dict, snapshot_id: int, raw: dict, language: 
 async def generate_all(facility: dict, region: dict, transit, provider, languages: list[str] | None = None) -> dict:
     raw = factmod.collect(region, transit, facility["lat"], facility["lon"], facility.get("owner_note") or "")
     snapshot_id = repo.save_snapshot(facility["id"], raw, raw["sources"])
+    # 避難場所の名前の訳（表示用、言語ごとに 1 回だけ作ってキャッシュ）
+    shelter_names = [s["name"] for s in raw["shelters"] if s["name"]]
+    for lang in (languages or langpacks.LANGUAGES):
+        await names.ensure(provider, shelter_names, lang)
     sem = asyncio.Semaphore(4)
     jobs = [_one(provider, facility, snapshot_id, raw, lang, mode, sem)
             for lang in (languages or langpacks.LANGUAGES) for mode in factmod.MODES]

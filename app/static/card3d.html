@@ -79,7 +79,8 @@ function el(tag, attrs = {}, ...kids) { const e = document.createElement(tag); f
   legend.append(el("div", { class: "row" }, el("div", { class: "k inn" }, "★"), el("div", {}, nm), el("div")));
   shelters.forEach((s, i) => legend.append(el("div", { class: "row" },
     el("div", { class: "k" }, String.fromCharCode(65 + i)),
-    el("div", {}, el("div", { class: "tag" }, s.disasters_local), s.name),
+    el("div", {}, el("div", { class: "tag" }, s.disasters_local), (data.name_translations[lang] || {})[s.name] || s.name,
+      (data.name_translations[lang] || {})[s.name] ? el("div", { style: "font-size:11px;color:#bbb" }, s.name) : null),
     el("div", { class: "fig" }, String(s.walk_min), el("small", {}, ` ${ui.u_min} · ${s.distance_m} m`)))));
   legend.append(el("div", { class: "note" }, T.note));
 

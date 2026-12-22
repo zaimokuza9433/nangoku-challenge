@@ -81,7 +81,8 @@
     "map_note": "地図の線は OpenStreetMap の歩行経路です。現地で確かめてください。",
     "not_by_inn": "デモ：この宿が作成・提供しているものではありません。",
     "to_inn": "宿へ",
-    "view3d": "3D で見る"
+    "view3d": "3D で見る",
+    "names_note": ""
   },
   "basis": {
     "route": "道のり",

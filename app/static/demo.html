@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>災害時の見え方｜Access &amp; Safety Cards</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 災害時の見え方を、合言葉なしで切り替えて見るページ。地域の警報状態は変えない（URL の mode でカードの表示だけを固定する） */
+  :root { --black:#141414; --yellow:#ffd100; --white:#fff; --paper:#f4f2ed; --green:#00703c; --red:#c8102e; --blue:#1b5fc1; --grey:#5f5f5f; --rule:#d9d6cf; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans JP", system-ui, sans-serif; color:#1d1d1d; background:var(--paper); line-height:1.7; }
+  .top { background:var(--black); color:#fff; border-bottom:5px solid var(--yellow); }
+  .top .wrap { display:flex; align-items:center; gap:16px; height:56px; }
+  .logo { font-family:"Barlow Condensed", sans-serif; font-weight:800; font-size:20px; letter-spacing:.04em; text-decoration:none; color:#fff; }
+  .logo b { color:var(--yellow); }
+  .top nav { margin-left:auto; font-size:14px; } .top nav a { color:#ccc; text-decoration:none; margin-left:16px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 20px; }
+  h1 { font-size:clamp(24px, 3.2vw, 34px); margin:28px 0 6px; font-weight:900; }
+  .lead { color:var(--grey); margin:0 0 18px; }
+
+  .controls { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-end; padding:14px 0 18px; border-bottom:3px solid var(--black); }
+  .controls label { display:block; font-size:12px; color:var(--grey); font-weight:700; margin-bottom:4px; }
+  select { font:inherit; padding:8px 10px; border:2px solid var(--black); border-radius:0; background:#fff; max-width:300px; }
+  .seg { display:flex; flex-wrap:wrap; }
+  .seg button { font:inherit; font-weight:700; font-size:14px; padding:9px 14px; min-height:44px; border:2px solid var(--black); background:#fff; margin-left:-2px; cursor:pointer; }
+  .seg button.on { background:var(--black); color:var(--yellow); }
+  .seg.modes button[data-m="alert_water"].on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .seg.modes button[data-m="alert_tsunami"].on, .seg.modes button[data-m="alert_quake"].on { background:var(--red); color:#fff; border-color:var(--red); }
+
+  .stage { display:grid; grid-template-columns: 380px 1fr; gap:36px; padding:26px 0 60px; align-items:start; }
+  @media (max-width:900px) { .stage { grid-template-columns:1fr; } }
+  .phone { width:360px; height:700px; border:12px solid #2a2a2a; border-radius:38px; overflow:hidden; background:#000; margin:0 auto; box-shadow:0 24px 48px rgba(0,0,0,.25); }
+  .phone.alerting { box-shadow:0 24px 48px rgba(0,0,0,.25), 0 0 0 8px rgba(200,16,46,.45); }
+  .phone iframe { width:100%; height:100%; border:0; background:#fff; }
+  @media (max-width:420px) { .phone { width:100%; height:620px; } }
+
+  .explain h2 { font-size:22px; margin:0 0 4px; font-weight:900; }
+  .explain .when { display:inline-block; font-weight:900; font-size:13px; padding:2px 10px; color:#fff; background:var(--green); }
+  .explain .when.water { background:var(--blue); } .explain .when.red { background:var(--red); }
+  .explain ol { padding-left:20px; margin:12px 0; } .explain li { margin:6px 0; }
+  .explain .facts { border-top:3px solid var(--black); margin-top:16px; padding-top:10px; }
+  .explain .facts div { display:grid; grid-template-columns: 1fr auto; padding:6px 0; border-bottom:1px solid var(--rule); gap:12px; }
+  .explain .facts b { font-family:"Barlow Condensed", sans-serif; font-size:22px; }
+  .explain .facts small { color:var(--grey); }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; font-weight:700; text-decoration:none; padding:12px 18px; border:3px solid var(--black); color:var(--black); background:var(--yellow); }
+  .btn.ghost { background:#fff; }
+  .note { font-size:12px; color:var(--grey); margin-top:16px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/">ACCESS <b>&amp;</b> SAFETY CARDS</a>
+  <nav><a href="/">トップ</a><a href="/demo">災害時の見え方</a></nav>
+</div></header>
+
+<main class="wrap">
+  <h1>災害時の見え方</h1>
+  <p class="lead">宿・言語・場面を選ぶと、訪日客のスマホに出るカードがその場面の表示に変わります。ここでの切り替えは見え方の確認用で、地域の警報の状態は変えません。</p>
+
+  <div class="controls">
+    <div><label for="inn">宿（OpenStreetMap の実在のホテル。宿が作成・提供しているものではありません）</label><select id="inn"></select></div>
+    <div><label>言語</label><div class="seg" id="langs"></div></div>
+    <div><label>場面</label><div class="seg modes" id="modes"></div></div>
+  </div>
+
+  <div class="stage">
+    <div class="phone" id="phone"><iframe id="live" title="訪日客が見るカード"></iframe></div>
+    <div class="explain" id="explain"></div>
+  </div>
+</main>
+
+<script>
+const LANGS = [["en", "English"], ["zh-Hans", "简体中文"], ["zh-Hant", "繁體中文"], ["ko", "한국어"], ["ja", "日本語"]];
+const MODES = [
+  ["normal", "平時"], ["alert_water", "大雨・洪水の警報"], ["alert_tsunami", "津波の警報"], ["alert_quake", "地震"],
+];
+// 場面ごとに「何が変わるか」。数字は選んだ宿のカードの根拠データから出す
+const ABOUT = {
+  normal: { cls: "", title: "ふだん（予約前・滞在中）", items: [
+    "先頭は「空港からの行き方」。空港バスの所要時間と便数、降りた停留所から宿への方角と道のり",
+    "その下に、災害の種類ごとの避難場所（洪水・崖崩れ・地震・津波）",
+    "文章は AI が書き、数字・名前・単位・災害名を機械で照合してから出す",
+  ] },
+  alert_water: { cls: "water", title: "大雨・洪水の警報が出たとき", items: [
+    "行き方の案内は消え、洪水・内水氾濫・崖崩れの避難場所が先頭に",
+    "「訓練表示・実際の警報ではありません」の帯（このデモでは警報を再現しているため）",
+    "文章は AI を使わず定型文に固定。照合では文の意味まで保証できないため",
+    "「3D で見る」では、PLATEAU の洪水浸水想定区域を建物の上に重ねる",
+  ] },
+  alert_tsunami: { cls: "red", title: "津波の警報が出たとき", items: [
+    "「すぐに高い場所か津波の避難場所へ」を赤い帯で先頭に",
+    "津波の避難場所（多くは避難ビル）だけを、道のりと徒歩分数つきで出す",
+    "文章は定型文に固定（AI を使わない）",
+    "「3D で見る」では、宿と避難ビルを建物の上に立て、道に沿った経路を引く",
+  ] },
+  alert_quake: { cls: "red", title: "地震の情報が出たとき", items: [
+    "地震の避難場所を先頭に出す",
+    "文章は定型文に固定（AI を使わない）",
+    "地図の線は OpenStreetMap の歩行経路。現地で道を確かめるよう添える",
+  ] },
+};
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+let inn = Number(q.get("inn") || 1), lang = q.get("lang") || "en", mode = q.get("mode") || "alert_tsunami";
+let cache = {};
+
+function el(tag, attrs = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v); } for (const k of kids) if (k != null) e.append(k); return e; }
+
+async function cards() {
+  const key = `${inn}|${lang}`;
+  if (!cache[key]) cache[key] = await (await fetch(`/api/facilities/${inn}/cards?lang=${encodeURIComponent(lang)}`)).json();
+  return cache[key];
+}
+
+async function show() {
+  history.replaceState(null, "", `/demo?inn=${inn}&lang=${lang}&mode=${mode}`);
+  $("live").src = `/card/${inn}?lang=${lang}&mode=${mode}`;   // mode を固定して開く（閲覧数に数えず、警報の状態も変えない）
+  $("phone").classList.toggle("alerting", mode !== "normal");
+  document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+  document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+
+  const d = await cards();
+  const card = d.cards.find(c => c.mode === mode);
+  const a = ABOUT[mode];
+  const box = $("explain"); box.replaceChildren();
+  box.append(el("span", { class: `when ${a.cls}` }, MODES.find(m => m[0] === mode)[1]), el("h2", {}, a.title),
+    el("ol", {}, ...a.items.map(t => el("li", {}, t))));
+  if (card) {
+    const tr = d.name_translations[lang] || {};
+    const rows = card.facts.filter(f => f.kind === "shelter").map(f => el("div", {},
+      el("span", {}, `${f.disasters.join("・")}: ${f.name}`, tr[f.name] ? el("small", {}, `（${tr[f.name]}）`) : null),
+      el("span", {}, el("b", {}, String(f.walk_min)), " 分 ", el("small", {}, `${f.basis === "route" ? "道のり" : "直線"} ${f.distance_m}m`))));
+    box.append(el("div", { class: "facts" }, el("div", {}, el("span", { style: "font-weight:700" }, "このカードに出る避難場所（根拠データ）"), el("span")), ...rows));
+    box.append(el("p", { class: "note" }, card.method === "fixed" ? "このモードのカードは定型文（AI を使っていない）。" :
+      card.method === "ai" ? "このカードの文章は AI が書き、照合を通ったもの。" : "AI の文章が照合で止まったため、定型文で出している。"));
+  }
+  box.append(el("div", { class: "actions" },
+    el("a", { class: "btn", href: `/card/${inn}/3d?lang=${lang}&mode=${mode}` }, "この場面を 3D で見る →"),
+    el("a", { class: "btn ghost", href: `/card/${inn}?lang=${lang}&mode=${mode}`, target: "_blank" }, "カードを全画面で開く")));
+}
+
+(async () => {
+  const fs = await (await fetch("/api/facilities")).json();
+  fs.sort((a, b) => a.id - b.id);
+  for (const f of fs) $("inn").append(el("option", { value: f.id }, f.name_en && f.name_en !== f.name ? `${f.name}（${f.name_en}）` : f.name));
+  if (!fs.some(f => f.id === inn) && fs.length) inn = fs[0].id;
+  $("inn").value = inn;
+  $("inn").onchange = () => { inn = Number($("inn").value); show(); };
+  for (const [c, l] of LANGS) $("langs").append(el("button", { "data-l": c, onclick: () => { lang = c; show(); } }, l));
+  for (const [m, l] of MODES) $("modes").append(el("button", { "data-m": m, onclick: () => { mode = m; show(); } }, l));
+  show();
+})();
+</script>
+</body>
+</html>

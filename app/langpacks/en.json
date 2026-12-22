@@ -72,7 +72,8 @@
     "map_note": "Lines show walking routes from OpenStreetMap. Check the way on site.",
     "not_by_inn": "Demo: not created or provided by this hotel.",
     "to_inn": "to the hotel",
-    "view3d": "View in 3D"
+    "view3d": "View in 3D",
+    "names_note": "Evacuation site names in English are AI translations. The Japanese name is the official one shown on site."
   },
   "directions": {
     "N": "north",

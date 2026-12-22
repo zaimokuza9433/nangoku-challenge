@@ -72,7 +72,8 @@
     "map_note": "圖中的線是OpenStreetMap的步行路線，請以現場為準。",
     "not_by_inn": "展示：本卡片並非該飯店製作或提供。",
     "to_inn": "前往飯店",
-    "view3d": "3D 檢視"
+    "view3d": "3D 檢視",
+    "names_note": "避難場所的中文名稱為AI翻譯，現場標示以日文名稱為準。"
   },
   "directions": {
     "N": "北",

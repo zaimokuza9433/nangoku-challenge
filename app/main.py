@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import facts as factmod
-from app import feedback, langpacks, repo
+from app import feedback, langpacks, names, repo
 from app.config import load_region, settings
 from app.generate import generate_all
 from app.llm import get_provider
@@ -112,6 +112,12 @@ def _facility(fid: int) -> dict:
 @app.get("/")
 def landing_page():
     return FileResponse(STATIC / "landing.html")
+
+
+@app.get("/demo")
+def demo_page():
+    """災害時の見え方を、合言葉なしで切り替えて見る（地域の警報の状態は変えない）。"""
+    return FileResponse(STATIC / "demo.html")
 
 
 @app.get("/dashboard")
@@ -225,6 +231,10 @@ def get_cards(facility_id: int, lang: str | None = None):
             "sources": snap["sources"] if snap else [],
             "collected_on": snap["collected_on"] if snap else None,
             "points": factmod.map_points(snap) if snap else [],
+            # 避難場所の名前の訳（AI の訳。日本語の正式名と併記する）
+            "name_translations": {c: {s["name"]: names.load(c)[s["name"]] for s in (snap["shelters"] if snap else [])
+                                      if s["name"] and s["name"] in names.load(c)}
+                                  for c in ([lang] if lang else langpacks.LANGUAGES)},
             "ui": {c: langpacks.get(c)["ui"] for c in ([lang] if lang else langpacks.LANGUAGES)},
             "headings": {c: langpacks.get(c)["headings"] for c in ([lang] if lang else langpacks.LANGUAGES)}}
 

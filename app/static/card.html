@@ -257,9 +257,12 @@ function render() {
     if (f.kind === "shelter") {
       const k = String.fromCharCode(65 + letter++);
       keys[f.key] = k;
+      // 名前の訳（AI）があれば大きく、日本語の正式名を下に（現地の看板と照らし合わせるため）
+      const tr = (data.name_translations[lang] || {})[f.name];
       root.append(h("div", { class: "row shelter" },
         h("div", { class: "key" }, k),
-        h("div", { class: "what" }, h("div", { class: "tag" }, f.disasters_local), h("div", { class: "title" }, f.name, flag(f))),
+        h("div", { class: "what" }, h("div", { class: "tag" }, f.disasters_local),
+          h("div", { class: "title" }, tr || f.name, flag(f)), tr ? h("div", { class: "sub" }, f.name) : null),
         h("div", { class: "fig" }, big(f.walk_min, ui.u_min), h("span", { class: "small-num" }, `${f.distance_m} m`)),
         say(f) ? h("div", { class: "say" }, say(f)) : null));
     } else if (f.kind === "shelter_none") {
@@ -278,7 +281,7 @@ function render() {
   for (const c of new Set(data.sources.map(s => s.credit))) srcs.append(h("li", {}, c));
   root.append(h("div", { class: "foot" },
     ...notes.map(t => h("div", {}, t)),
-    h("div", {}, ui.straight_line), h("div", {}, ui.check_city),
+    h("div", {}, ui.straight_line), Object.keys(data.name_translations[lang] || {}).length ? h("div", {}, ui.names_note) : null, h("div", {}, ui.check_city),
     h("div", { style: "margin-top:6px" }, `${ui.sources} (${data.collected_on}):`), srcs, h("div", {}, "地理院タイル"), h("div", {}, "宿の名前と位置: © OpenStreetMap contributors")));
 
   root.append(feedbackBox(card, ui));

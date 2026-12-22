@@ -222,3 +222,15 @@ def test_japanese_per_day_phrase_is_allowed():
               "minutes": 28, "trips_per_weekday": 36, "walk_m": 110, "walk_min": 2, "walk_dir": "NE"}]
     ok = card(("高知龍馬空港からはりまや橋まで28分、平日は1日36便。降りて徒歩2分（110m）。", ["F1"]))
     assert validate(ok, facts, ["安全"])["ok"]
+
+
+def test_name_translation_checks():
+    """避難場所の名前の訳は、空・長すぎ・元にない数字・禁止語を通さない。"""
+    from app.names import _ok
+    banned = [r"\bsafe\b"]
+    assert _ok("はりまや橋小学校", "Harimayabashi Elementary School", banned)
+    assert not _ok("はりまや橋小学校", "", banned)
+    assert not _ok("はりまや橋小学校", "x" * 81, banned)
+    assert not _ok("第2公園", "Park No. 3", banned)          # 数字を変えた
+    assert _ok("第2公園", "Park No. 2", banned)
+    assert not _ok("中央公園", "Chuo Park (safe area)", banned)
