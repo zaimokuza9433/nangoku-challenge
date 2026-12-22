@@ -1,0 +1,74 @@
+{
+  "code": "zh-Hans",
+  "label": "简体中文",
+  "html_lang": "zh-Hans",
+  "headings": {
+    "access": "交通方式",
+    "shelter": "发生灾害时",
+    "note": "旅馆留言"
+  },
+  "alerts": {
+    "alert_water": "暴雨／洪水警报已发布。需要避难时请前往：",
+    "alert_tsunami": "海啸警报已发布。请立即前往高处或海啸避难场所：",
+    "alert_quake": "已发布地震信息。需要避难时请前往："
+  },
+  "disasters": {
+    "洪水": "洪水",
+    "崖崩れ・土石流・地滑り": "山体滑坡・泥石流",
+    "高潮": "风暴潮",
+    "地震": "地震",
+    "津波": "海啸",
+    "大規模な火事": "大规模火灾",
+    "内水氾濫": "城市内涝",
+    "火山現象": "火山活动"
+  },
+  "banned": [
+    "安全",
+    "保证",
+    "保障",
+    "绝对",
+    "一定"
+  ],
+  "templates": {
+    "airport_direct": "从{from_en}（{from}）乘坐机场巴士到{to_en}（{to}），约{minutes}分钟，工作日每天{trips_per_weekday}班。下车后步行约{walk_min}分钟（直线距离{walk_m}米）。",
+    "airport_none": "旅馆{radius_m}米范围内没有机场直达巴士的站点。",
+    "stop": "最近的{mode_of_transport_local}站：{name}（{name_en}），步行约{walk_min}分钟（直线距离{walk_m}米）。",
+    "shelter": "{disasters_local}时：{name}，步行约{walk_min}分钟（直线距离{distance_m}米）。",
+    "shelter_none": "{disasters_local}：{radius_km}公里内没有指定避难场所，请确认市政府的指引。",
+    "owner_note": "{text}",
+    "alert": "{alert_local}"
+  },
+  "transport": {
+    "路面電車": "有轨电车",
+    "路線バス": "公交车"
+  },
+  "ui": {
+    "straight_line": "步行时间按直线距离估算，实际路程会更长。",
+    "check_city": "请以市政府和日本气象厅的最新信息为准。",
+    "under_review": "确认中",
+    "sources": "数据来源",
+    "feedback_q": "这张卡片容易理解吗？",
+    "feedback_good": "容易理解",
+    "feedback_bad": "不太容易",
+    "feedback_wrong": "信息有误",
+    "feedback_placeholder": "请告诉我们哪里不清楚或有误（任何语言均可）",
+    "feedback_send": "发送",
+    "feedback_thanks": "谢谢。旅馆会确认您的意见。",
+    "save": "保存到本设备",
+    "alert_unknown": "无法获取最新警报，请查看日本气象厅网站。",
+    "u_min": "分钟",
+    "u_walk": "步行",
+    "u_trips": "班 / 工作日",
+    "u_ride": "乘车",
+    "l_airport_bus": "机场巴士",
+    "l_inn": "旅馆",
+    "l_none": "附近没有指定避难场所",
+    "l_from_inn": "旅馆留言",
+    "l_notes": "说明",
+    "l_tram": "有轨电车",
+    "l_bus": "公交车",
+    "l_no_direct": "没有机场直达巴士",
+    "drill": "演练（演示）——这不是真实的警报。",
+    "map_note": "图中的线是直线，不是步行路线。"
+  }
+}

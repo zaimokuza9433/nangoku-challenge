@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地域ダッシュボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#0e1013; --panel:#161a1f; --line:#262c34; --text:#e8eaed; --sub:#8b939e; --yellow:#ffd100; --green:#1fa463; --red:#e5243b; --blue:#4ea1ff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--text); font-family:"Noto Sans JP", system-ui, sans-serif; font-size:13px; line-height:1.5; }
+  .num, .kpi .v, .brand small, .pill, .rank .n, .bar .n { font-family:"Barlow Condensed", sans-serif; }
+  a { color:inherit; }
+
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .brand { font-weight:700; font-size:15px; }
+  .brand small { display:block; color:var(--sub); font-weight:600; font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+  .pill { font-size:18px; font-weight:700; letter-spacing:.06em; padding:4px 14px; border:2px solid var(--green); color:var(--green); }
+  .pill.on { background:var(--red); border-color:var(--red); color:#fff; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(229,36,59,.25); } }
+  .sim { display:flex; align-items:center; gap:0; margin-left:auto; }
+  .sim.view { margin-left:0; }
+  .mapbox { position:relative; height:100%; min-height:0; overflow:hidden; }
+  .main { grid-template-rows: 100%; }
+  #globe { height:100%; display:none; position:relative; }
+  .three #globe { display:block; } .three #map { display:none; }
+  .credit3d { position:absolute; right:8px; bottom:6px; z-index:5; font-size:11px; color:#c9ced6; background:rgba(0,0,0,.55); padding:2px 6px; }
+  .credit3d a { color:#c9ced6; }
+  .sim span { color:var(--sub); margin-right:8px; }
+  button { font:inherit; color:var(--text); background:transparent; border:1px solid var(--line); padding:6px 12px; cursor:pointer; margin-left:-1px; }
+  button:hover { background:#1e242b; }
+  button.on { background:var(--yellow); color:#111; border-color:var(--yellow); font-weight:700; }
+  .nav a { color:var(--sub); text-decoration:none; margin-left:14px; }
+  .nav a:hover { color:var(--text); }
+
+  .kpis { display:grid; grid-template-columns: repeat(7, 1fr); border-bottom:1px solid var(--line); }
+  .kpi { padding:10px 16px; border-right:1px solid var(--line); }
+  .kpi:last-child { border-right:0; }
+  .kpi .k { color:var(--sub); font-size:12px; }
+  .kpi .v { font-size:34px; font-weight:700; line-height:1.1; }
+  .kpi .v small { font-size:16px; color:var(--sub); font-weight:600; }
+  .kpi.alert .v { color:var(--red); }
+  .kpi.warn .v { color:var(--yellow); }
+
+  .main { display:grid; grid-template-columns: 1fr 380px; height: calc(100vh - 150px); min-height:520px; }
+  #map { height:100%; background:#1a1d21; }
+  #map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.4); }
+  .side { border-left:1px solid var(--line); overflow:auto; }
+  .sec { padding:12px 16px; border-bottom:1px solid var(--line); }
+  .sec h2 { margin:0 0 8px; font-size:12px; font-weight:700; color:var(--sub); letter-spacing:.08em; }
+  .sec h2 b { color:var(--text); }
+  .rank { display:grid; grid-template-columns: 1fr auto; gap:2px 10px; padding:6px 0; border-bottom:1px dashed var(--line); cursor:pointer; }
+  .rank:hover .nm { color:var(--yellow); }
+  .rank .nm { font-weight:500; }
+  .rank .n { font-size:22px; font-weight:700; text-align:right; }
+  .rank .n small { font-size:12px; color:var(--sub); }
+  .rank .meter { grid-column: 1 / 3; height:4px; background:var(--line); }
+  .rank .meter i { display:block; height:100%; background:var(--green); }
+  .alert-mode .rank .meter i { background:var(--red); }
+  .rank .who { grid-column: 1 / 3; color:var(--sub); font-size:12px; }
+  .flag { font-size:11px; font-weight:700; color:#111; background:var(--yellow); padding:0 5px; margin-left:6px; }
+  .bar { display:grid; grid-template-columns: 54px 1fr 40px; gap:8px; align-items:center; margin:4px 0; }
+  .bar .track { height:10px; background:var(--line); }
+  .bar .track i { display:block; height:100%; background:var(--blue); }
+  .bar .n { text-align:right; font-size:16px; font-weight:600; }
+  .feed div { padding:4px 0; border-bottom:1px dashed var(--line); }
+  .feed .t { color:var(--sub); font-family:"Barlow Condensed", sans-serif; font-size:14px; margin-right:6px; }
+  .feed .m-alert { color:var(--red); font-weight:700; }
+  .muted { color:var(--sub); }
+
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--sub); font-weight:500; font-size:12px; }
+  td.num { font-size:17px; font-weight:600; }
+  .inns { padding:0 0 40px; }
+  .table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .pill.warn { border-color:var(--yellow); color:var(--yellow); }
+  @media (max-width: 600px) { .kpis { grid-template-columns: repeat(2, 1fr); } .kpi .v { font-size:28px; } header { gap:10px; } .sim { margin-left:0; flex-wrap:wrap; } }
+  .inns h2 { font-size:12px; color:var(--sub); letter-spacing:.08em; padding:12px 16px 0; margin:0; }
+
+  .pin-inn { width:14px; height:14px; background:var(--yellow); border:2px solid #111; transform:rotate(45deg); }
+  .pin-sh { display:grid; place-items:center; color:#fff; font-family:"Barlow Condensed", sans-serif; font-weight:700; border:2px solid #fff; background:var(--green); }
+  .alert-mode .pin-sh { background:var(--red); }
+  .pin-sh.flagged { outline:3px solid var(--yellow); }
+  .leaflet-popup-content { font-family:"Noto Sans JP", sans-serif; font-size:12px; }
+
+  #gate { max-width:420px; margin:80px auto; padding:24px; border:1px solid var(--line); background:var(--panel); }
+  #gate input { font:inherit; padding:8px; width:100%; margin:10px 0; background:#0b0d10; color:var(--text); border:1px solid var(--line); }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(4, 1fr); } .main { grid-template-columns: 1fr; height:auto; } #map { height:420px; } }
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <div class="brand">地域ダッシュボード</div>
+  <p class="muted">観光協会・自治体の担当者向けの画面です。合言葉を入れてください。</p>
+  <input type="password" id="pass" autocomplete="off" placeholder="合言葉">
+  <button class="on" id="passBtn">入る</button> <span class="muted" id="passMsg"></span>
+  <p class="muted" style="margin-top:16px">訪日客が見るカードは合言葉なしで開けます: <a href="/card/1?lang=en">/card/1?lang=en</a></p>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="brand"><small><a href="/" style="text-decoration:none">Access &amp; Safety Cards</a></small><span id="regionName"></span> 地域ダッシュボード</div>
+    <div class="pill" id="pill">警報なし</div>
+    <div class="muted" id="since"></div>
+    <div class="sim"><span>警報を再現（デモ）</span>
+      <button data-s="none">なし</button><button data-s="water">大雨・洪水</button><button data-s="tsunami">津波</button><button data-s="quake">地震</button>
+    </div>
+    <div class="sim view"><button id="v2d" class="on">2D</button><button id="v3d">3D（PLATEAU）</button></div>
+    <div class="nav"><a href="/inn">宿を追加する</a></div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">参加している宿</div><div class="v" id="k-inns">–</div></div>
+    <div class="kpi" id="kpi-ready"><div class="k">表示中のモード</div><div class="v" id="k-ready">–</div></div>
+    <div class="kpi alert" id="kpi-since"><div class="k">警報後に開かれた避難案内</div><div class="v" id="k-since">–</div></div>
+    <div class="kpi"><div class="k">カードの閲覧（累計）</div><div class="v" id="k-views">–</div></div>
+    <div class="kpi warn"><div class="k">「確認中」の避難場所</div><div class="v" id="k-flags">–</div></div>
+    <div class="kpi warn"><div class="k">未対応の訪日客の声</div><div class="v" id="k-fb">–</div></div>
+    <div class="kpi"><div class="k">AI の文が検証を通った割合</div><div class="v" id="k-ai">–</div></div>
+  </div>
+
+  <div class="main">
+    <div class="mapbox"><div id="map"></div><div id="globe"><div class="credit3d" id="credit3d"></div></div></div>
+    <div class="side">
+      <div class="sec"><h2 id="rankTitle">案内先が集中している避難場所</h2><div id="rank"></div>
+        <p class="muted" style="margin:8px 0 0">数字は、その避難場所を案内している宿の数。実際の避難者数・混雑・収容能力は分からない。収容人数や宿泊者数のデータと合わせれば、見込みを出せる。</p></div>
+      <div class="sec"><h2>言語別の閲覧</h2><div id="langs"></div></div>
+      <div class="sec"><h2>いま開かれたカード</h2><div class="feed" id="views"></div></div>
+      <div class="sec"><h2>訪日客の声</h2><div class="feed" id="fbs"></div></div>
+    </div>
+  </div>
+
+  <div class="inns"><h2>宿の一覧</h2>
+    <div class="table-scroll"><table><thead><tr><th>宿</th><th>案内先（今のモード）</th><th>閲覧</th><th>警報後</th><th>確認中</th><th>未対応の声</th><th>AI</th><th></th></tr></thead><tbody id="innRows"></tbody></table></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const MODE_COLOR = { normal: "#1fa463" };
+let map, layer, first = true, data = null;
+
+function passcode() { try { return sessionStorage.getItem("demo_passcode") || ""; } catch { return ""; } }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json", "X-Demo-Passcode": passcode() }, ...opts });
+  if (r.status === 403) { showGate(); throw new Error("403"); }
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v); }
+  for (const k of kids) if (k != null && k !== false) e.append(k);
+  return e;
+}
+function showGate() { $("app").hidden = true; $("gate").hidden = false; }
+$("passBtn").onclick = async () => {
+  try { sessionStorage.setItem("demo_passcode", $("pass").value); } catch {}
+  try { await api("/api/staff/check"); location.reload(); } catch { $("passMsg").textContent = "合言葉が違います"; }
+};
+$("pass").onkeydown = e => { if (e.key === "Enter") $("passBtn").click(); };
+
+function initMap(center) {
+  map = L.map("map", { zoomControl: true }).setView(center, 15);
+  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
+    { attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>', maxZoom: 18 }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+}
+
+const fmtTime = iso => new Date(iso).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+function render(d) {
+  data = d;
+  const alertOn = d.mode !== "normal";
+  document.body.classList.toggle("alert-mode", alertOn);
+  $("regionName").textContent = d.region.area;
+  const failed = d.alert.status === "unavailable";
+  $("pill").textContent = failed ? "警報を取得できない" : alertOn ? `${d.mode_ja.replace("警報：", "")}の警報（再現）` : "警報なし";
+  $("pill").classList.toggle("on", alertOn);
+  $("pill").classList.toggle("warn", failed);
+  $("since").textContent = alertOn && d.alert.updated_at ? `${fmtTime(d.alert.updated_at)} から（${d.alert.source === "simulated" ? "再現" : d.alert.source}）` : "";
+  document.querySelectorAll(".sim button[data-s]").forEach(b => b.classList.toggle("on", b.dataset.s === d.alert.status));
+
+  const k = d.kpi;
+  $("k-inns").textContent = k.inns;
+  $("k-ready").replaceChildren(alertOn ? `${k.inns_ready}` : "平時", alertOn ? h("small", {}, ` / ${k.inns} 軒 避難モード`) : "");
+  $("k-since").textContent = alertOn ? k.views_since_alert : "–";
+  $("k-views").textContent = k.views_total;
+  $("k-flags").textContent = k.flags;
+  $("k-fb").textContent = k.feedback_new;
+  $("k-ai").replaceChildren(String(k.ai_rate), h("small", {}, " %"));
+
+  // 地図: 宿 → 案内先の避難場所
+  layer.clearLayers();
+  const sh = Object.fromEntries(d.shelters.map(s => [s.key, s]));
+  const color = alertOn ? "#e5243b" : "#1fa463";
+  const bounds = [];
+  for (const inn of d.inns) {
+    for (const key of inn.targets) {
+      const s = sh[key]; if (!s) continue;
+      L.polyline([[inn.lat, inn.lon], [s.lat, s.lon]], { color, weight: alertOn ? 2.5 : 1.5, opacity: alertOn ? .9 : .5, dashArray: alertOn ? null : "4 6" }).addTo(layer);
+    }
+  }
+  const maxN = Math.max(1, ...d.shelters.map(s => s.inns.length));
+  for (const s of d.shelters) {
+    const size = 16 + 14 * (s.inns.length / maxN);
+    L.marker([s.lat, s.lon], { icon: L.divIcon({ className: "", html: `<div class="pin-sh ${s.flagged ? "flagged" : ""}" style="width:${size}px;height:${size}px;font-size:${size * .6}px">${s.inns.length}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }) })
+      .bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.disasters.join("・"))}${s.flagged ? "<br>⚠ 確認中" : ""}<br>案内している宿:<br>${s.inns.map(i => `・${esc(i.name)}（徒歩 ${i.walk_min} 分・${i.distance_m}m）`).join("<br>")}`)
+      .addTo(layer);
+    bounds.push([s.lat, s.lon]);
+  }
+  for (const inn of d.inns) {
+    L.marker([inn.lat, inn.lon], { icon: L.divIcon({ className: "", html: '<div class="pin-inn"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), zIndexOffset: 500 })
+      .bindPopup(`<b>${esc(inn.name)}</b><br>閲覧 ${inn.views}・警報後 ${inn.views_since_alert}<br><a href="/inn/${inn.id}">宿の画面</a>　<a href="/card/${inn.id}?lang=en" target="_blank">カード</a>`).addTo(layer);
+    bounds.push([inn.lat, inn.lon]);
+  }
+  if (first && bounds.length) { map.fitBounds(bounds, { padding: [30, 30] }); first = false; }
+
+  // 集中ランキング
+  $("rankTitle").textContent = alertOn ? `${d.mode_ja.replace("警報：", "")}で案内先が集中している避難場所` : "案内先が集中している避難場所（平時のカード）";
+  $("rank").replaceChildren(...d.shelters.slice(0, 8).map(s => {
+    const row = h("div", { class: "rank" },
+      h("div", { class: "nm" }, s.name, s.flagged ? h("span", { class: "flag" }, "確認中") : null),
+      h("div", { class: "n" }, String(s.inns.length), h("small", {}, " 軒")),
+      h("div", { class: "meter" }, h("i", { style: `width:${100 * s.inns.length / maxN}%` })),
+      h("div", { class: "who" }, s.inns.map(i => i.name.replace("（デモ）", "")).join("、")));
+    row.onclick = () => map.setView([s.lat, s.lon], 17);
+    return row;
+  }));
+
+  // 言語別
+  const total = Math.max(1, ...Object.values(d.views_by_lang));
+  $("langs").replaceChildren(...Object.entries(d.languages).map(([c, label]) => {
+    const n = d.views_by_lang[c] || 0;
+    return h("div", { class: "bar" }, h("span", {}, label), h("div", { class: "track" }, h("i", { style: `width:${100 * n / total}%` })), h("span", { class: "n" }, String(n)));
+  }));
+
+  $("views").replaceChildren(...(d.recent_views.length ? d.recent_views.map(v => h("div", {},
+    h("span", { class: "t" }, fmtTime(v.created_at)), `${v.facility_name.replace("（デモ）", "")}・${d.languages[v.language] || v.language}・`,
+    h("span", { class: v.mode === "normal" ? "" : "m-alert" }, v.mode === "normal" ? "平時" : "避難案内"), `・${{ qr: "QR", embed: "宿のサイト", web: "直接" }[v.source]}`))
+    : [h("div", { class: "muted" }, "まだありません。カードを開くとここに出ます。")]));
+
+  const CAT = { error: "情報の誤り", wording: "言い回し", request: "要望", other: "その他" };
+  $("fbs").replaceChildren(...(d.recent_feedback.length ? d.recent_feedback.map(f => h("div", {},
+    h("span", { class: "t" }, fmtTime(f.created_at)), `${f.facility_name.replace("（デモ）", "")}・${CAT[f.category] || "未分類"}・${f.status === "new" ? "未対応" : f.status}`,
+    f.translated_ja || f.original_text ? h("div", { class: "muted" }, (f.translated_ja || f.original_text).slice(0, 80)) : null))
+    : [h("div", { class: "muted" }, "まだありません。")]));
+
+  $("innRows").replaceChildren(...d.inns.map(i => h("tr", {},
+    h("td", {}, i.name),
+    h("td", {}, i.targets.map(k => sh[k]?.name).filter(Boolean).join("、") || h("span", { class: "muted" }, "—")),
+    h("td", { class: "num" }, String(i.views)), h("td", { class: "num" }, alertOn ? String(i.views_since_alert) : "–"),
+    h("td", { class: "num" }, String(i.flags)), h("td", { class: "num" }, String(i.feedback_new)),
+    h("td", {}, `${i.ai_cards}/${i.cards}`),
+    h("td", {}, h("a", { href: `/inn/${i.id}` }, "宿の画面"), "　", h("a", { href: `/card/${i.id}?lang=en`, target: "_blank" }, "カード")))));
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+// ---- 3D（CesiumJS ＋ PLATEAU）。重いので押されたときに初めて読み込む ----------------------
+let viewer = null, cfgGlobal = null, floodSets = [], drawnKey = "";
+function loadScript(src) { return new Promise((ok, ng) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = ng; document.head.append(e); }); }
+function loadCss(href) { const e = document.createElement("link"); e.rel = "stylesheet"; e.href = href; document.head.append(e); }
+const CESIUM = "https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium";
+
+function groundOffset(lat, lon) {
+  // PLATEAU の 3D Tiles は楕円体高。地球を楕円体のまま描くので、ジオイド高の分だけ下げて地面に合わせる
+  const c = Cesium.Cartesian3.fromDegrees(lon, lat, 0);
+  const n = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(c, new Cesium.Cartesian3());
+  return Cesium.Matrix4.fromTranslation(Cesium.Cartesian3.multiplyByScalar(n, -cfgGlobal.region.plateau.geoid_height_m, new Cesium.Cartesian3()));
+}
+
+async function init3D() {
+  if (viewer) return;
+  window.CESIUM_BASE_URL = CESIUM + "/";
+  loadCss(CESIUM + "/Widgets/widgets.css");
+  await loadScript(CESIUM + "/Cesium.js");
+  const pl = cfgGlobal.region.plateau;
+  viewer = new Cesium.Viewer("globe", {
+    baseLayer: new Cesium.ImageryLayer(new Cesium.UrlTemplateImageryProvider({ url: "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", maximumLevel: 18 }), { brightness: 0.35, saturation: 0, contrast: 1.2 }),
+    terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+    baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false,
+    animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, creditContainer: document.createElement("div"),
+  });
+  viewer.scene.skyAtmosphere.show = false;
+  viewer.scene.backgroundColor = Cesium.Color.fromCssColorString("#0e1013");
+  viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#15181c");
+  const [lat, lon] = cfgGlobal.region.map_center;
+  const bldg = await Cesium.Cesium3DTileset.fromUrl(pl.buildings, { maximumScreenSpaceError: 12 });
+  bldg.modelMatrix = groundOffset(lat, lon);
+  bldg.style = new Cesium.Cesium3DTileStyle({ color: "color('#c9ced6', 0.85)" });
+  viewer.scene.primitives.add(bldg);
+  for (const f of pl.flood) {
+    const t = await Cesium.Cesium3DTileset.fromUrl(f.url);
+    t.modelMatrix = groundOffset(lat, lon);
+    t.style = new Cesium.Cesium3DTileStyle({ color: "color('#4ea1ff', 0.55)" });
+    t.show = false;
+    viewer.scene.primitives.add(t);
+    floodSets.push(t);
+  }
+  $("credit3d").innerHTML = `${esc(pl.credit)}（国土交通省）・<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>・CesiumJS`;
+}
+
+// 宿の重心を、南からやや見下ろす角度で見る
+function aim3D() {
+  const inns = (data && data.inns.length) ? data.inns : [{ lat: cfgGlobal.region.map_center[0], lon: cfgGlobal.region.map_center[1] }];
+  const lat = inns.reduce((a, i) => a + i.lat, 0) / inns.length, lon = inns.reduce((a, i) => a + i.lon, 0) / inns.length;
+  viewer.camera.lookAt(Cesium.Cartesian3.fromDegrees(lon, lat, 0), new Cesium.HeadingPitchRange(Cesium.Math.toRadians(-15), Cesium.Math.toRadians(-42), 2600));
+  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+}
+
+function arc(a, b, h) {
+  const pts = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = i / 32;
+    pts.push(a.lon + (b.lon - a.lon) * t, a.lat + (b.lat - a.lat) * t, 4 + 4 * h * t * (1 - t));
+  }
+  return Cesium.Cartesian3.fromDegreesArrayHeights(pts);
+}
+
+function draw3D(d) {
+  if (!viewer || !d) return;
+  floodSets.forEach(t => t.show = d.mode === "alert_water");
+  const key = JSON.stringify([d.mode, d.inns.map(i => i.targets), d.shelters.map(s => [s.key, s.inns.length, s.flagged])]);
+  if (key === drawnKey) return;
+  drawnKey = key;
+  viewer.entities.removeAll();
+  const alertOn = d.mode !== "normal";
+  const col = Cesium.Color.fromCssColorString(alertOn ? "#e5243b" : "#1fa463");
+  const sh = Object.fromEntries(d.shelters.map(s => [s.key, s]));
+  const maxN = Math.max(1, ...d.shelters.map(s => s.inns.length));
+  for (const s of d.shelters) {
+    const len = 40 + 140 * s.inns.length / maxN;   // 光の柱の高さ = 案内している宿の数
+    viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(s.lon, s.lat, len / 2),
+      cylinder: { length: len, topRadius: 9, bottomRadius: 9, material: col.withAlpha(s.flagged ? .4 : .75), outline: s.flagged, outlineColor: Cesium.Color.fromCssColorString("#ffd100") } });
+    viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(s.lon, s.lat, len + 12),
+      label: { text: `${s.name}  ${s.inns.length}軒`, font: "600 12px sans-serif", fillColor: Cesium.Color.WHITE, showBackground: true,
+               backgroundColor: col.withAlpha(.85), scaleByDistance: new Cesium.NearFarScalar(500, 1.1, 2500, 0.75),
+               distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 1800) } });
+  }
+  for (const inn of d.inns) {
+    viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(inn.lon, inn.lat, 6),
+      point: { pixelSize: 11, color: Cesium.Color.fromCssColorString("#ffd100"), outlineColor: Cesium.Color.BLACK, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      label: { text: inn.name.replace("（デモ）", ""), font: "500 12px sans-serif", fillColor: Cesium.Color.fromCssColorString("#ffd100"), pixelOffset: new Cesium.Cartesian2(0, 16),
+               disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 1800) } });
+    for (const k of inn.targets) {
+      const s = sh[k]; if (!s) continue;
+      const dist = Cesium.Cartesian3.distance(Cesium.Cartesian3.fromDegrees(inn.lon, inn.lat), Cesium.Cartesian3.fromDegrees(s.lon, s.lat));
+      viewer.entities.add({ polyline: { positions: arc(inn, s, Math.max(35, dist * 0.35)), width: alertOn ? 5 : 3,
+        material: new Cesium.PolylineGlowMaterialProperty({ glowPower: .25, color: col.withAlpha(.95) }) } });
+    }
+  }
+}
+
+$("v3d").onclick = async () => {
+  $("v3d").textContent = "読み込み中…";
+  try {
+    const firstTime = !viewer;
+    await init3D(); document.querySelector(".main").classList.add("three");
+    await new Promise(r => requestAnimationFrame(r)); viewer.resize(); draw3D(data);
+    if (firstTime) aim3D();
+  }
+  catch (e) { console.error(e); $("v3d").textContent = "3D の読み込みに失敗"; return; }
+  $("v3d").textContent = "3D（PLATEAU）";
+  $("v3d").classList.add("on"); $("v2d").classList.remove("on");
+};
+$("v2d").onclick = () => { document.querySelector(".main").classList.remove("three"); $("v2d").classList.add("on"); $("v3d").classList.remove("on"); map.invalidateSize(); };
+
+async function refresh() { try { const d = await api("/api/region/overview"); render(d); draw3D(d); } catch (e) { if (e.message !== "403") console.error(e); } }
+
+document.querySelectorAll(".sim button[data-s]").forEach(b => b.onclick = async () => {
+  await api(`/api/alerts/${data.region.jma_area_code}/simulate`, { method: "POST", body: JSON.stringify({ status: b.dataset.s }) });
+  refresh();
+});
+
+(async () => {
+  const cfg = await (await fetch("/api/config")).json();
+  cfgGlobal = cfg;
+  if (cfg.passcode_required && !passcode()) return showGate();
+  $("app").hidden = false;
+  initMap(cfg.region.map_center);
+  await refresh();
+  setInterval(refresh, 5000);
+})();
+</script>
+</body>
+</html>

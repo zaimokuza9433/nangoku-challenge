@@ -1,0 +1,13 @@
+# 宿の多言語カード（南国アールスタジオの課題）。2026-12-22 追加。本体は /opt/nangoku-challenge（別の compose）。
+# Cloudflare は DNS only 前提。受け取った転送ヘッダは信用せず、接続元で上書きする。外すときはこのブロックを消す
+nangoku.metaverse-tech.com {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy nangoku-challenge-web-1:8000 {
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up -Forwarded
+		header_up -X-Real-IP
+		header_up -CF-Connecting-IP
+	}
+}

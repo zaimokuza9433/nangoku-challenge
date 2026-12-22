@@ -1,0 +1,36 @@
+# VPS（locale-bridge の Caddy）に相乗りする。2026-12-22 追加。
+# Caddy とは talent_edge ネットワークでつなぐ。外向きのポートは開けない。
+# 使い方（/opt/nangoku-challenge で）: docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+name: nangoku-challenge
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: nangoku-challenge-web:local
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 256m
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY が必要}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:?OPENROUTER_MODEL が必要}
+      DEMO_PASSCODE: ${DEMO_PASSCODE:?公開するので DEMO_PASSCODE が必要}
+      MAX_GENERATIONS_PER_DAY: ${MAX_GENERATIONS_PER_DAY:-30}
+      CADDY_PROXY_IP: 172.31.250.2
+    volumes:
+      - data:/app/data
+    networks:
+      talent_edge:
+        ipv4_address: 172.31.250.20
+
+volumes:
+  data:
+
+networks:
+  talent_edge:
+    external: true

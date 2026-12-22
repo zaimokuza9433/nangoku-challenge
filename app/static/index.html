@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宿の画面</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 訪日客のカードと同じ案内サインの文法。担当者の画面は作業台なので、色は黒・黄・白を基本に、緑と赤は意味のあるところだけ */
+  :root { --black:#141414; --yellow:#ffd100; --white:#fff; --paper:#f4f2ed; --green:#00703c; --red:#c8102e; --grey:#6b6b6b; --rule:#d9d6cf; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans JP", system-ui, sans-serif; color:var(--black); background:var(--paper); font-size:14px; line-height:1.55; }
+  header { background:var(--black); color:var(--white); padding:0 20px; display:flex; justify-content:space-between; align-items:stretch; gap:8px; flex-wrap:wrap; border-bottom:6px solid var(--yellow); }
+  header h1 { font-size:16px; margin:0; padding:14px 0; font-weight:700; letter-spacing:.02em; }
+  header .ai { font-family:"Barlow Condensed", sans-serif; font-size:15px; font-weight:600; color:var(--yellow); align-self:center; letter-spacing:.04em; }
+  main { max-width:1280px; margin:0 auto; padding:0 20px 48px; display:grid; gap:0; }
+  .panel { background:var(--white); padding:16px 18px 18px; border-bottom:1px solid var(--rule); }
+  .panel h2 { font-family:"Barlow Condensed", "Noto Sans JP", sans-serif; font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+              display:inline-block; margin:0 0 12px; padding:3px 10px; background:var(--black); color:var(--yellow); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+  label { font-size:12px; color:var(--grey); display:block; margin-bottom:3px; font-weight:500; }
+  input[type=text], input[type=password], textarea, select { font:inherit; padding:7px 9px; border:2px solid var(--black); border-radius:0; background:var(--white); }
+  input:focus, textarea:focus, select:focus { outline:3px solid var(--yellow); outline-offset:0; }
+  textarea { width:100%; min-height:48px; }
+  button { font:inherit; font-weight:500; padding:7px 14px; border-radius:0; border:2px solid var(--black); background:var(--white); color:var(--black); cursor:pointer; }
+  button:hover { background:var(--paper); }
+  button.primary { background:var(--black); color:var(--yellow); font-weight:700; }
+  button.primary:hover { background:#000; }
+  button:disabled { opacity:.4; cursor:default; }
+  .grid2 { display:grid; grid-template-columns: 1.3fr 1fr; gap:0; border-bottom:1px solid var(--rule); }
+  .grid2 > .panel, .grid2 > div > .panel { border-bottom:0; }
+  .grid2 > :first-child { border-right:1px solid var(--rule); }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .grid2 > :first-child { border-right:0; } }
+  #map { height:400px; }
+  .facts { font-size:13px; }
+  .facts .f { display:grid; grid-template-columns: 34px 1fr; gap:8px; padding:7px 0; border-bottom:1px solid var(--rule); }
+  .facts .id { font-family:"Barlow Condensed", sans-serif; font-weight:700; font-size:15px; background:var(--yellow); text-align:center; height:22px; line-height:22px; }
+  .muted { color:var(--grey); font-size:12px; }
+  .tabs { display:flex; gap:0; flex-wrap:wrap; align-items:center; }
+  .tabs button { margin-left:-2px; }
+  .tabs button.on { background:var(--black); color:var(--yellow); }
+  .tabs .muted { margin-right:8px; }
+  iframe { width:100%; height:720px; border:2px solid var(--black); background:var(--white); }
+  .badge { display:inline-block; font-family:"Barlow Condensed", sans-serif; font-size:13px; font-weight:700; padding:0 7px; letter-spacing:.06em; }
+  .b-ai { background:var(--black); color:var(--yellow); } .b-template { background:var(--red); color:var(--white); }
+  table { border-collapse:collapse; width:100%; font-size:12px; }
+  td, th { border-bottom:1px solid var(--rule); padding:6px 6px; text-align:left; vertical-align:top; }
+  th { font-weight:700; border-bottom:2px solid var(--black); }
+  .err { color:var(--red); font-weight:500; }
+  .fb-item { border-left:6px solid var(--black); background:var(--paper); padding:10px 12px; margin-bottom:8px; }
+  .fb-item .cat { font-weight:700; }
+  .fb-item.c-error { border-color:var(--red); } .fb-item.c-wording { border-color:var(--yellow); } .fb-item.c-other { border-color:var(--rule); }
+  .fb-item .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:flex-end; }
+  #qr { padding:8px; background:var(--white); border:2px solid var(--black); display:inline-block; }
+  .geo-results button { display:block; width:100%; text-align:left; margin-top:4px; }
+  #gate { border-left:6px solid var(--yellow); }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/dashboard" style="color:var(--yellow);text-decoration:none">← 地域ダッシュボード</a>　宿の画面</h1>
+  <div class="ai" id="aiInfo"></div>
+</header>
+<main>
+  <section class="panel" id="gate" hidden>
+    <h2>担当者の画面</h2><p>合言葉を入れてください。</p>
+    <div class="row"><input type="password" id="pass" size="24" autocomplete="off" placeholder="合言葉">
+      <button class="primary" id="passBtn">入る</button><span class="muted" id="passMsg"></span></div>
+    <p class="muted">訪日客が見るカードは合言葉なしで開けます: <a href="/card/1?lang=en">/card/1?lang=en</a>　地域ダッシュボード: <a href="/dashboard">/dashboard</a></p>
+  </section>
+  <!-- 1. 施設 -->
+  <section class="panel">
+    <h2>施設</h2>
+    <div class="row">
+      <div><label>施設名</label><input type="text" id="name" size="28"></div>
+      <div><label>住所</label><input type="text" id="addr" size="32"></div>
+      <div><label>&nbsp;</label><button id="geoBtn">住所を検索</button></div>
+      <div><label>登録済みの施設</label><select id="existing"><option value="">（新しく作る）</option></select></div>
+    </div>
+    <div class="geo-results" id="geoResults"></div>
+    <div style="margin-top:8px"><label>宿からの一言（任意。日本語で。カードでは「宿より」と表示）</label>
+      <textarea id="note" maxlength="300" placeholder="例: 朝の日曜市まで歩いて行けます。"></textarea></div>
+    <p class="muted">地図をクリックすると位置を直せます。</p>
+  </section>
+
+  <!-- 2. 根拠 -->
+  <section class="grid2">
+    <div class="panel"><h2>地図</h2><div id="map"></div>
+      <p class="muted">■黒: 施設　■緑: カードに載る避難場所　●灰: 半径内のほかの避難場所　●黄: 停留所</p></div>
+    <div class="panel"><h2>根拠データ</h2><p class="muted" style="margin:-6px 0 8px">AI に渡すのはこれだけ。数字はすべて公開データから計算。</p>
+      <div class="facts" id="facts"><p class="muted">場所を決めると表示します。</p></div>
+      <div style="margin-top:10px"><button class="primary" id="makeBtn" disabled>登録して 4 言語のカードを作る</button>
+        <span class="muted" id="makeStatus"></span></div>
+    </div>
+  </section>
+
+  <!-- 3. カード -->
+  <section class="grid2" id="cardSection" hidden>
+    <div class="panel">
+      <h2>カード</h2><span class="muted">　訪日客が見る画面</span>
+      <div class="row" style="justify-content:space-between">
+        <div class="tabs" id="langTabs"></div>
+        <div class="tabs" id="alertTabs"></div>
+      </div>
+      <p class="muted">右の「警報を再現」を押すと、埋め込まれたカードが自動で切り替わります（数秒おきに警報状態を読み直す）。</p>
+      <iframe id="preview" title="カードのプレビュー"></iframe>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>検証</h2>
+        <div id="validation"></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h2>貼る・掲示する</h2>
+        <label>宿のサイトに貼る埋め込みコード</label>
+        <textarea id="embed" readonly rows="3"></textarea>
+        <div class="row" style="margin-top:8px; align-items:flex-start">
+          <div id="qr"></div>
+          <div class="muted" style="flex:1">客室・フロントに貼る QR。スマホで開いたあと「端末に保存」を押すと、電波がなくても見られます。<span id="qrLocal"><br>（ローカルで動かしているため、この QR は同じ PC でしか開けません）</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. フィードバック -->
+  <section class="panel" id="fbSection" hidden>
+    <h2>訪日客の声</h2><span class="muted">　AI が訳して仕分け、反映するかは担当者が決める</span>
+    <div class="row"><button id="fbReload">更新</button><span class="muted">承認した言い回しは、カードを作り直すと反映されます。</span>
+      <button id="remakeBtn">カードを作り直す</button><span class="muted" id="remakeStatus"></span></div>
+    <div id="fbList" style="margin-top:8px"></div>
+    <h2 style="margin-top:16px">用語集（承認済み）</h2>
+    <div id="glossary" class="muted"></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let cfg, map, layer, pos = null, facility = null, curLang = "en", lastFacts = null;
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function passcode() { try { return sessionStorage.getItem("demo_passcode") || ""; } catch { return ""; } }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json", "X-Demo-Passcode": passcode() }, ...opts });
+  if (r.status === 403) { try { sessionStorage.removeItem("demo_passcode"); } catch {} $("gate").hidden = false; }
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+  return r.json();
+}
+
+async function init() {
+  cfg = await api("/api/config");
+  if (cfg.passcode_required) {
+    $("passBtn").onclick = async () => {
+      try { sessionStorage.setItem("demo_passcode", $("pass").value); } catch {}
+      try { await api(`/api/staff/check`); location.reload(); }
+      catch (e) { $("passMsg").textContent = "合言葉が違います"; }
+    };
+    if (!passcode()) { $("gate").hidden = false; document.querySelectorAll("main > section:not(#gate)").forEach(x => x.hidden = true); return; }
+  }
+  $("aiInfo").textContent = cfg.ai.enabled ? `AI: ${cfg.ai.model}` : "AI: 未設定（定型文で動作）";
+  $("name").value = cfg.region.demo_facility.name;
+  $("addr").value = cfg.region.demo_facility.address;
+  map = L.map("map").setView(cfg.region.map_center, cfg.region.map_zoom);
+  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
+    { attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>', maxZoom: 18 }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  map.on("click", e => setPos(e.latlng.lat, e.latlng.lng));
+  for (const f of await api("/api/facilities")) $("existing").append(el("option", { value: f.id }, `${f.id}: ${f.name}`));
+  $("existing").onchange = () => { if ($("existing").value) location.href = `/inn/${$("existing").value}`; else location.href = "/inn"; };
+  $("geoBtn").onclick = geocode;
+  $("makeBtn").onclick = make;
+  $("fbReload").onclick = loadFeedback;
+  $("remakeBtn").onclick = remake;
+  const m = location.pathname.match(/^\/inn\/(\d+)/);
+  if (m) { $("existing").value = m[1]; await openFacility(Number(m[1])); }
+}
+
+async function geocode() {
+  const res = await api(`/api/geocode?q=${encodeURIComponent($("addr").value)}`);
+  const box = $("geoResults"); box.replaceChildren();
+  if (!res.length) { box.append(el("p", { class: "muted" }, "見つかりませんでした。")); return; }
+  if (res.length === 1) return setPos(res[0].lat, res[0].lon);
+  for (const r of res) box.append(el("button", { onclick: () => { box.replaceChildren(); setPos(r.lat, r.lon); } }, r.title));
+}
+
+async function setPos(lat, lon) {
+  pos = { lat, lon };
+  $("facts").replaceChildren(el("p", { class: "muted" }, "根拠データを集めています…"));
+  const d = await api(`/api/facts?lat=${lat}&lon=${lon}&note=${encodeURIComponent($("note").value)}`);
+  lastFacts = d;
+  drawMap(d); drawFacts(d.facts);
+  $("makeBtn").disabled = false;
+}
+
+function drawMap(d) {
+  layer.clearLayers();
+  const { lat, lon } = d.raw.location;
+  const onCard = new Set(d.facts.filter(f => f.kind === "shelter").map(f => f.name));
+  for (const s of d.shelters_nearby) {
+    const c = onCard.has(s.name) ? "#00703c" : "#a8a59e";
+    L.circleMarker([s.lat, s.lon], { radius: onCard.has(s.name) ? 8 : 4, color: c, fillColor: c, fillOpacity: .8 })
+      .bindPopup(`${esc(s.name)}<br>${esc(s.disasters.map(n => d.disaster_names[n]).join("・"))}`).addTo(layer);
+  }
+  for (const s of d.raw.stops) L.circleMarker([s.lat, s.lon], { radius: 6, color: "#141414", fillColor: "#ffd100", fillOpacity: 1, weight: 2 }).bindPopup(`${esc(s.label)}: ${esc(s.name)}`).addTo(layer);
+  if (d.raw.airport.found) L.circleMarker([d.raw.airport.to_lat, d.raw.airport.to_lon], { radius: 6, color: "#141414", fillColor: "#ffd100", fillOpacity: 1, weight: 2 }).bindPopup(`空港バス: ${esc(d.raw.airport.to)}`).addTo(layer);
+  L.circleMarker([lat, lon], { radius: 9, color: "#ffd100", fillColor: "#141414", fillOpacity: 1, weight: 3 }).bindPopup("施設").addTo(layer);
+  map.setView([lat, lon], Math.max(map.getZoom(), 15));
+}
+
+// 外部データ（避難場所名など）を HTML に入れるときは必ずエスケープする
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function factLine(f) {
+  switch (f.kind) {
+    case "airport_direct": return `空港直通: ${f.from} → ${f.to}（${f.to_en}）約 ${f.minutes} 分・平日 ${f.trips_per_weekday} 便（${f.operators.join("・")}）。停留所から徒歩 ${f.walk_min} 分（直線 ${f.walk_m}m）`;
+    case "airport_none": return `空港からの直通便なし（${f.radius_m}m 以内）`;
+    case "stop": return `最寄りの${f.mode_of_transport}: ${f.name}${f.name_en ? `（${f.name_en}）` : ""} 徒歩 ${f.walk_min} 分（直線 ${f.walk_m}m）`;
+    case "shelter": return `${f.disasters.join("・")}: ${f.name} 徒歩 ${f.walk_min} 分（直線 ${f.distance_m}m）`;
+    case "shelter_none": return `${f.disasters.join("・")}: ${f.radius_km}km 以内に指定なし`;
+    case "owner_note": return `宿より: ${f.text}`;
+    case "alert": return `警報: ${f.alert_ja}`;
+    default: return JSON.stringify(f);
+  }
+}
+function drawFacts(facts) {
+  const box = $("facts"); box.replaceChildren();
+  for (const f of facts) box.append(el("div", { class: "f" }, el("span", { class: "id" }, f.id), factLine(f)));
+  box.append(el("p", { class: "muted" }, "距離は直線、徒歩は 80m/分で切り上げた目安。出典: 国土地理院、GTFS-JP（とさでん交通・高知駅前観光）"));
+}
+
+async function make() {
+  $("makeBtn").disabled = true;
+  $("makeStatus").textContent = "登録しています…";
+  try {
+    if (!facility || facility.lat !== pos.lat || facility.lon !== pos.lon || facility.name !== $("name").value || facility.owner_note !== $("note").value) {
+      facility = await api("/api/facilities", { method: "POST", body: JSON.stringify({ name: $("name").value, lat: pos.lat, lon: pos.lon, owner_note: $("note").value }) });
+      $("existing").append(el("option", { value: facility.id }, `${facility.id}: ${facility.name}`));
+      $("existing").value = facility.id;
+      history.replaceState(null, "", `/inn/${facility.id}`);
+    }
+    $("makeStatus").textContent = "4 言語 × 4 モードのカードを作っています（AI を使うと 30 秒ほど）…";
+    const t0 = Date.now();
+    const res = await api(`/api/facilities/${facility.id}/cards`, { method: "POST" });
+    const ai = res.results.filter(r => r.method === "ai").length;
+    $("makeStatus").textContent = `完了（${((Date.now() - t0) / 1000).toFixed(1)} 秒）。AI ${ai} 枚・定型文 ${res.results.length - ai} 枚`;
+    await showCards();
+  } catch (e) { $("makeStatus").textContent = `失敗: ${e.message}`; }
+  $("makeBtn").disabled = false;
+}
+
+async function openFacility(id) {
+  facility = (await api("/api/facilities")).find(f => f.id === id);
+  $("name").value = facility.name; $("note").value = facility.owner_note || "";
+  await setPos(facility.lat, facility.lon);
+  await showCards();
+}
+
+async function showCards() {
+  $("cardSection").hidden = false; $("fbSection").hidden = false;
+  const tabs = $("langTabs"); tabs.replaceChildren();
+  for (const l of cfg.languages) tabs.append(el("button", { class: l.code === curLang ? "on" : "", onclick: () => { curLang = l.code; showCards(); } }, l.label));
+  const at = $("alertTabs"); at.replaceChildren(el("span", { class: "muted" }, "地域全体の警報を再現（デモ。この地域のすべての宿のカードが切り替わる）: "));
+  const cur = await api(`/api/alerts/${facility.jma_area_code}`);
+  for (const [st, label] of [["none", "なし"], ["water", "大雨・洪水"], ["tsunami", "津波"], ["quake", "地震"], ["unavailable", "取得失敗"]]) {
+    at.append(el("button", { class: cur.status === st ? "on" : "", onclick: async () => {
+      await api(`/api/alerts/${facility.jma_area_code}/simulate`, { method: "POST", body: JSON.stringify({ status: st }) }); showCards(); } }, label));
+  }
+  const url = `${location.origin}/card/${facility.id}?lang=${curLang}`;
+  const qrUrl = `${url}&src=qr`;
+  if (!$("preview").src.endsWith(`/card/${facility.id}?lang=${curLang}&poll=3000`)) $("preview").src = `/card/${facility.id}?lang=${curLang}&poll=3000`;
+  $("embed").value = `<iframe src="${url}" width="100%" height="720" style="border:0" title="Access & Safety" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"></iframe>`;
+  $("qrLocal").hidden = !["localhost", "127.0.0.1"].includes(location.hostname);
+  $("qr").replaceChildren(); new QRCode($("qr"), { text: qrUrl, width: 112, height: 112 });
+  await showValidation(); await loadFeedback();
+}
+
+async function showValidation() {
+  const d = await api(`/api/facilities/${facility.id}/cards?lang=${curLang}`);
+  const t = el("table", {}, el("tr", {}, el("th", {}, "モード"), el("th", {}, "方式"), el("th", {}, "検証")));
+  for (const c of d.cards) {
+    const v = c.validation;
+    const reasons = (v.fallback_reasons || []).concat(v.errors || []);
+    t.append(el("tr", {},
+      el("td", {}, cfg.modes[c.mode]),
+      el("td", {}, el("span", { class: `badge b-${c.method}` }, c.method === "ai" ? "AI" : "定型文に差し替え"), el("div", { class: "muted" }, c.model)),
+      el("td", {}, c.method === "ai" ? "通過（数字・名前・禁止語・必須の数字・書き漏らし）" : el("span", { class: "err" }, reasons.join(" / ") || "—"),
+        ...(v.warnings || []).map(w => el("div", { class: "muted" }, w)),
+        c.flagged_fact_ids.length ? el("div", { class: "err" }, `確認中: ${c.flagged_fact_ids.join(", ")}`) : null)));
+  }
+  $("validation").replaceChildren(t, el("p", { class: "muted" }, `プロンプト ${d.cards[0]?.prompt_version}・用語集 ${d.cards[0]?.glossary_version}・根拠の取得日 ${d.collected_on}`));
+}
+
+async function loadFeedback() {
+  if (!facility) return;
+  const list = await api(`/api/facilities/${facility.id}/feedback`);
+  const cards = (await api(`/api/facilities/${facility.id}/cards`)).cards;
+  const box = $("fbList"); box.replaceChildren();
+  if (!list.length) box.append(el("p", { class: "muted" }, "まだ届いていません。プレビューのカードの下から送れます。"));
+  for (const fb of list) {
+    const card = cards.find(c => c.id === fb.card_id) || cards.find(c => c.language === fb.language && c.mode === "normal");
+    const item = el("div", { class: `fb-item c-${fb.category || "other"}` },
+      el("div", {}, el("span", { class: "cat" }, fb.category_ja || "未分類"), ` ・${fb.language}・評価: ${fb.rating || "なし"}・${fb.status}`),
+      fb.original_text ? el("div", {}, `原文: ${fb.original_text}`) : null,
+      fb.translated_ja ? el("div", {}, `訳: ${fb.translated_ja}`) : null,
+      el("div", { class: "muted" }, `AI の要約: ${fb.ai_summary || "—"}`));
+    if (fb.status === "new") item.append(actions(fb, card));
+    box.append(item);
+  }
+  const g = await api(`/api/facilities/${facility.id}/glossary`);
+  const rows = Object.entries(g).flatMap(([l, es]) => es.map(e => `${l}: 「${e.source_text}」→「${e.preferred_text}」`));
+  $("glossary").textContent = rows.length ? rows.join("　/　") : "まだありません。";
+}
+
+function actions(fb, card) {
+  const acts = el("div", { class: "acts" });
+  const done = async (body) => { await api(`/api/facilities/${facility.id}/feedback/${fb.id}/approve`, { method: "POST", body: JSON.stringify(body) }); loadFeedback(); showValidation(); };
+  if (fb.category === "wording") {
+    const src = el("input", { type: "text", size: 30, value: fb.ai?.suggestion?.source_text || "" });
+    const pref = el("input", { type: "text", size: 30, value: fb.ai?.suggestion?.preferred_text || "" });
+    acts.append(el("div", {}, el("label", {}, "元の言い回し"), src), el("div", {}, el("label", {}, "直した言い回し"), pref),
+      el("button", { class: "primary", onclick: () => done({ action: "glossary", source_text: src.value, preferred_text: pref.value }) }, "用語集に登録"));
+  }
+  if (fb.category === "error" && card) {
+    const sel = el("select");
+    for (const f of card.facts.filter(f => f.kind !== "alert")) {
+      const o = el("option", { value: f.key }, `${f.id} ${factLine(f).slice(0, 40)}`);
+      if ((fb.ai?.fact_ids || []).includes(f.id)) o.selected = true;
+      sel.append(o);
+    }
+    acts.append(el("div", {}, el("label", {}, "どの情報か（AI の推定を選択済み）"), sel),
+      el("button", { class: "primary", onclick: () => done({ action: "flag", fact_key: sel.value }) }, "「確認中」の印を付ける"));
+  }
+  acts.append(el("button", { onclick: () => done({ action: "keep" }) }, "残す"), el("button", { onclick: () => done({ action: "reject" }) }, "却下"));
+  return acts;
+}
+
+async function remake() {
+  $("remakeStatus").textContent = "作り直しています…";
+  const res = await api(`/api/facilities/${facility.id}/cards`, { method: "POST" });
+  const cached = res.results.filter(r => r.cached).length;
+  $("remakeStatus").textContent = `完了。${res.results.length} 枚のうち ${cached} 枚は変更がないため AI を呼ばずに使い回し`;
+  $("preview").src = $("preview").src; await showValidation();
+}
+
+init();
+</script>
+</body>
+</html>

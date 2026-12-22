@@ -1,0 +1,76 @@
+{
+  "id": "kochi",
+  "name": "高知",
+  "map_center": [
+    33.5597,
+    133.5436
+  ],
+  "map_zoom": 14,
+  "jma_area_code": "3920100",
+  "jma_area_name": "高知市",
+  "transit": {
+    "type": "gtfs",
+    "feeds": [
+      {
+        "key": "tosaden_airport",
+        "org": "tosaden-kotsu",
+        "feed": "GTFS-Tosadentraffic_Airportbus",
+        "kind": "airport",
+        "label": "空港連絡バス",
+        "operator": "とさでん交通"
+      },
+      {
+        "key": "ekimae_airport",
+        "org": "kochi-ekimae-kanko",
+        "feed": "GTFS-Ekimae_Airportbus",
+        "kind": "airport",
+        "label": "空港連絡バス",
+        "operator": "高知駅前観光"
+      },
+      {
+        "key": "tosaden_tram",
+        "org": "tosaden-kotsu",
+        "feed": "GTFS-Tosadentraffic_Streetcar",
+        "kind": "tram",
+        "label": "路面電車",
+        "operator": "とさでん交通"
+      },
+      {
+        "key": "tosaden_bus",
+        "org": "tosaden-kotsu",
+        "feed": "GTFS-Tosadentraffic_Regularbus",
+        "kind": "bus",
+        "label": "路線バス",
+        "operator": "とさでん交通"
+      }
+    ],
+    "airport_stop_name": "高知龍馬空港",
+    "airport_name_en": "Kochi Ryoma Airport"
+  },
+  "demo_facility": {
+    "name": "（デモ）はりまや橋近くの宿",
+    "address": "高知県高知市はりまや町一丁目"
+  },
+  "params": {
+    "stop_radius_m": 800,
+    "shelter_radius_m": 2000,
+    "gtfs_expiry_warn_days": 14,
+    "walk_m_per_min": 80
+  },
+  "plateau": {
+    "credit": "3D都市モデル（Project PLATEAU）高知市（2023年度）",
+    "buildings": "https://assets.cms.plateau.reearth.io/assets/44/c74c8d-90b5-4668-af36-60fd131a4b91/39201_kouchi-shi_pref_2023_citygml_2_op_bldg_3dtiles_lod1/tileset.json",
+    "flood": [
+      {
+        "name": "洪水浸水想定区域 鏡川",
+        "url": "https://assets.cms.plateau.reearth.io/assets/2d/746120-e33c-4514-880e-8e6aa2a76fd0/39201_kouchi-shi_pref_2023_citygml_2_op_fld_pref_kagamigawa_kagamigawa_3dtiles_l2_no_texture/tileset.json"
+      },
+      {
+        "name": "洪水浸水想定区域 久万川",
+        "url": "https://assets.cms.plateau.reearth.io/assets/c8/0dab9a-99f0-4cdd-ae39-89b9319879e5/39201_kouchi-shi_pref_2023_citygml_2_op_fld_pref_kokubugawa_kumagawa_3dtiles_l2_no_texture/tileset.json"
+      }
+    ],
+    "geoid_height_m": 36.63,
+    "geoid_note": "国土地理院ジオイド計算（33.56N, 133.54E）。PLATEAU の 3D Tiles は楕円体高なので、地面に合わせるため下げる"
+  }
+}

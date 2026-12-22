@@ -1,0 +1,74 @@
+{
+  "code": "en",
+  "label": "English",
+  "html_lang": "en",
+  "headings": {
+    "access": "Getting here",
+    "shelter": "If a disaster happens",
+    "note": "A note from the inn"
+  },
+  "alerts": {
+    "alert_water": "Heavy rain / flood warning in effect. Where to go if you need to evacuate:",
+    "alert_tsunami": "Tsunami warning in effect. Move to high ground or a tsunami evacuation site now:",
+    "alert_quake": "Earthquake information has been issued. Where to go if you need to evacuate:"
+  },
+  "disasters": {
+    "洪水": "flood",
+    "崖崩れ・土石流・地滑り": "landslide",
+    "高潮": "storm surge",
+    "地震": "earthquake",
+    "津波": "tsunami",
+    "大規模な火事": "large fire",
+    "内水氾濫": "urban flooding",
+    "火山現象": "volcanic activity"
+  },
+  "banned": [
+    "\bsafe\b",
+    "\bsafely\b",
+    "guarantee",
+    "\bsecure\b",
+    "\bdefinitely\b"
+  ],
+  "templates": {
+    "airport_direct": "From {from_en}, take the airport bus to {to_en} ({to}). It takes about {minutes} min, with {trips_per_weekday} buses on a weekday. From the stop it is about {walk_min} min on foot ({walk_m} m in a straight line).",
+    "airport_none": "There is no direct airport bus to a stop within {radius_m} m of the inn.",
+    "stop": "Nearest {mode_of_transport_local} stop: {name_en} ({name}), about {walk_min} min on foot ({walk_m} m in a straight line).",
+    "shelter": "For {disasters_local}: {name}, about {walk_min} min on foot ({distance_m} m in a straight line).",
+    "shelter_none": "For {disasters_local}: no designated site within {radius_km} km. Please check the city's guidance.",
+    "owner_note": "{text}",
+    "alert": "{alert_local}"
+  },
+  "transport": {
+    "路面電車": "tram",
+    "路線バス": "bus"
+  },
+  "ui": {
+    "straight_line": "Walking times are estimates from straight-line distance. Actual routes are longer.",
+    "check_city": "Always follow the latest instructions from the city and the Japan Meteorological Agency.",
+    "under_review": "Under review",
+    "sources": "Sources",
+    "feedback_q": "Was this card easy to understand?",
+    "feedback_good": "Yes",
+    "feedback_bad": "Not really",
+    "feedback_wrong": "Something is wrong",
+    "feedback_placeholder": "Tell us what was unclear or wrong (any language)",
+    "feedback_send": "Send",
+    "feedback_thanks": "Thank you. The inn will review it.",
+    "save": "Save to this device",
+    "alert_unknown": "Could not check the latest warnings. Please check the Japan Meteorological Agency website.",
+    "u_min": "min",
+    "u_walk": "walk",
+    "u_trips": "buses / weekday",
+    "u_ride": "ride",
+    "l_airport_bus": "Airport bus",
+    "l_inn": "Inn",
+    "l_none": "No designated site within",
+    "l_from_inn": "From the inn",
+    "l_notes": "Notes",
+    "l_tram": "Tram",
+    "l_bus": "Bus",
+    "l_no_direct": "No direct airport bus",
+    "drill": "DRILL / DEMO — This is not a real warning.",
+    "map_note": "Lines are straight lines, not walking routes."
+  }
+}

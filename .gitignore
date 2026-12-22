@@ -1,0 +1,13 @@
+.env
+.env.*
+node_modules/
+__pycache__/
+.venv/
+venv/
+dist/
+.DS_Store
+!.env.example
+
+# 課題文（会社の資料）は git に入れない
+docs/*.pdf
+data/

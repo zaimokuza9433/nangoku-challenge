@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access &amp; Safety Cards｜宿に貼る、多言語の行き方と避難案内</title>
+<meta name="description" content="宿のページに貼るだけ。ふだんは訪日客への行き方案内、警報が出たら避難案内に変わる多言語カード。オープンデータと生成 AI で作るプロトタイプ。">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --black:#141414; --ink:#1d1d1d; --yellow:#ffd100; --white:#fff; --paper:#f4f2ed; --green:#00703c; --red:#c8102e; --grey:#5f5f5f; --rule:#d9d6cf; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"Noto Sans JP", system-ui, sans-serif; color:var(--ink); background:var(--paper); line-height:1.75; font-size:16px; overflow-x:clip; }
+  .en, .num { font-family:"Barlow Condensed", sans-serif; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
+
+  /* ヘッダー */
+  .top { position:sticky; top:0; z-index:20; background:var(--black); color:var(--white); border-bottom:5px solid var(--yellow); }
+  .top .wrap { display:flex; align-items:center; gap:16px; height:56px; }
+  .logo { font-family:"Barlow Condensed", sans-serif; font-weight:800; font-size:21px; letter-spacing:.04em; }
+  .logo b { color:var(--yellow); }
+  .top nav { margin-left:auto; display:flex; gap:18px; font-size:14px; }
+  .top nav a { text-decoration:none; color:#cfcfcf; }
+  .top nav a:hover { color:var(--yellow); }
+  @media (max-width:760px) { .top nav a:not(.go) { display:none; } }
+
+  /* FV */
+  .fv { background:var(--black); color:var(--white); position:relative; padding:40px 0 72px; }
+  .fv::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:42px; background:var(--paper); clip-path:polygon(0 100%, 100% 0, 100% 100%); }
+  .fv .wrap { display:grid; grid-template-columns: 1.15fr .85fr; gap:40px; align-items:center; }
+  @media (max-width:900px) {
+    .fv .wrap { grid-template-columns:1fr; gap:18px; }
+    .fv .wrap > div:first-child { display:contents; }
+    .fv .kicker { order:1; justify-self:start; } .fv h1 { order:2; margin:0; } .fv .lead { order:3; }
+    .phone-area { order:4; } .facts { order:5; margin:8px 0 0; } .ctas { order:6; }
+    .phone { width:300px; height:520px; transform:none; }
+  }
+  .kicker { display:inline-block; font-size:14px; font-weight:700; color:var(--black); background:var(--yellow); padding:2px 10px; }
+  h1 { font-size:clamp(32px, 4.4vw, 54px); line-height:1.28; margin:18px 0 18px; font-weight:900; letter-spacing:.01em; }
+  h1 .hl { color:var(--yellow); }
+  h1 .nb { display:inline-block; }
+  h1 .red { background:linear-gradient(transparent 62%, var(--red) 62%); }
+  .lead { font-size:18px; color:#dcdcdc; max-width:34em; }
+  .facts { display:flex; gap:22px; margin:22px 0 26px; flex-wrap:wrap; }
+  .facts div { border-left:4px solid var(--yellow); padding-left:12px; }
+  .facts .num { font-size:44px; font-weight:800; line-height:1; color:var(--white); }
+  .facts .num small { font-size:18px; color:var(--yellow); margin-left:2px; }
+  .facts span { display:block; font-size:13px; color:#bdbdbd; }
+  .ctas { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:10px; font-weight:700; text-decoration:none; padding:14px 22px; font-size:16px; border:3px solid var(--yellow); }
+  .btn.primary { background:var(--yellow); color:var(--black); }
+  .btn.ghost { color:var(--yellow); }
+  .btn:hover { transform:translateY(-2px); }
+  .btn svg { width:18px; height:18px; }
+
+  /* スマホの実物 */
+  .phone-area { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .phone { width:330px; height:560px; border:12px solid #2a2a2a; border-radius:38px; background:#000; overflow:hidden; position:relative;
+           box-shadow:0 30px 60px rgba(0,0,0,.5), 0 0 0 2px #444; transform:rotate(2deg); transition:box-shadow .3s; }
+  .phone.alerting { box-shadow:0 30px 60px rgba(0,0,0,.5), 0 0 0 2px #444, 0 0 0 10px rgba(200,16,46,.55); }
+  .phone iframe { width:100%; height:100%; border:0; background:#fff; }
+  .switch { display:flex; gap:0; }
+  .switch button { font:inherit; font-weight:700; font-size:14px; padding:9px 14px; background:transparent; color:#ddd; border:2px solid #555; margin-left:-2px; cursor:pointer; }
+  .switch button.on { background:var(--yellow); color:var(--black); border-color:var(--yellow); }
+  .switch button.on.alert { background:var(--red); color:#fff; border-color:var(--red); }
+  .hint { font-size:13px; color:#bdbdbd; text-align:center; }
+  .hint b { color:var(--yellow); }
+  .langs { display:flex; gap:12px; font-family:"Barlow Condensed", sans-serif; font-weight:700; font-size:16px; }
+  .langs button { background:none; border:0; color:#9a9a9a; cursor:pointer; font:inherit; border-bottom:3px solid transparent; padding:0 2px; }
+  .langs button.on { color:var(--white); border-color:var(--yellow); }
+
+  /* セクション共通 */
+  section { padding:84px 0; }
+  .label { font-family:"Barlow Condensed", sans-serif; font-weight:800; font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:var(--black);
+           display:inline-block; background:var(--yellow); padding:1px 10px; }
+  h2 { font-size:clamp(26px, 3.6vw, 40px); line-height:1.4; margin:14px 0 18px; font-weight:900; }
+  h2 .mark { background:linear-gradient(transparent 62%, var(--yellow) 62%); }
+  .sub { color:var(--grey); max-width:40em; }
+
+  /* 困りごと */
+  .voices { display:flex; gap:26px; margin-top:34px; flex-wrap:wrap; }
+  .bubble { position:relative; background:var(--white); border:3px solid var(--black); border-radius:26px; padding:18px 22px; font-weight:700; font-size:17px; max-width:330px; }
+  .bubble::after { content:""; position:absolute; left:36px; bottom:-17px; width:26px; height:26px; background:var(--white); border-right:3px solid var(--black); border-bottom:3px solid var(--black); transform:rotate(45deg) skew(8deg, 8deg); }
+  .bubble:nth-child(2) { transform:translateY(18px) rotate(-1.5deg); }
+  .bubble:nth-child(3) { transform:rotate(1.5deg); }
+  .bubble small { display:block; font-weight:500; font-size:13px; color:var(--grey); margin-top:4px; }
+  .answer { margin-top:60px; font-size:clamp(22px, 3vw, 32px); font-weight:900; line-height:1.5; }
+  .answer .y { background:var(--black); color:var(--yellow); padding:0 8px; }
+
+  /* 3 つの場面（ジグザグ） */
+  .scene { display:grid; grid-template-columns: 1fr 1fr; gap:48px; align-items:center; margin-top:56px; position:relative; }
+  .scene.rev .pic { order:2; }
+  @media (max-width:860px) { .scene, .scene.rev { grid-template-columns:1fr; } .scene.rev .pic { order:0; } }
+  .scene .no { position:absolute; top:-46px; font-family:"Barlow Condensed", sans-serif; font-weight:800; font-size:120px; line-height:1; color:transparent; -webkit-text-stroke:2px var(--rule); z-index:0; }
+  .scene:not(.rev) .no { right:0; } .scene.rev .no { left:0; }
+  .scene .txt { position:relative; z-index:1; }
+  .scene .when { font-weight:900; font-size:14px; color:var(--white); background:var(--green); display:inline-block; padding:2px 10px; }
+  .scene .when.red { background:var(--red); }
+  .scene .when.blk { background:var(--black); color:var(--yellow); }
+  .scene h3 { font-size:26px; line-height:1.45; margin:12px 0 10px; font-weight:900; }
+  .pic { position:relative; z-index:1; }
+  .pic img { width:100%; display:block; border:10px solid var(--white); box-shadow:0 18px 36px rgba(0,0,0,.18); }
+  .scene:not(.rev) .pic img { transform:rotate(-1.6deg); } .scene.rev .pic img { transform:rotate(1.6deg); }
+  .qrbox { display:flex; gap:18px; align-items:center; background:var(--white); border:3px solid var(--black); padding:18px; transform:rotate(-1.6deg); }
+  #qr { flex:none; }
+  .qrbox b { font-size:20px; }
+
+  /* 仕組み */
+  .how { background:var(--white); }
+  .flow { display:grid; grid-template-columns: repeat(5, 1fr); gap:0; margin-top:40px; }
+  @media (max-width:900px) { .flow { grid-template-columns:1fr; } }
+  .step { position:relative; padding:0 18px 0 0; }
+  .step .circ { width:84px; height:84px; border-radius:50%; display:grid; place-items:center; background:var(--black); color:var(--yellow); margin-bottom:14px; }
+  .step .circ svg { width:40px; height:40px; }
+  .step:nth-child(3) .circ { background:var(--yellow); color:var(--black); }
+  .step:nth-child(4) .circ { background:var(--green); color:var(--white); }
+  .step:not(:last-child)::after { content:""; position:absolute; top:40px; left:96px; right:8px; border-top:3px dashed var(--black); }
+  @media (max-width:900px) { .step:not(:last-child)::after { display:none; } .step { padding-bottom:22px; } }
+  .step h4 { margin:0 0 4px; font-size:17px; font-weight:900; }
+  .step p { margin:0; font-size:14px; color:var(--grey); }
+  .proof { display:grid; grid-template-columns: repeat(3, 1fr); gap:0; margin-top:52px; border-top:3px solid var(--black); }
+  @media (max-width:760px) { .proof { grid-template-columns:1fr; } }
+  .proof div { padding:20px 20px 4px 0; }
+  .proof .num { font-size:64px; font-weight:800; line-height:1; }
+  .proof .num small { font-size:22px; }
+  .proof p { margin:6px 0 0; font-size:14px; color:var(--grey); }
+  .catch { margin-top:30px; padding:18px 22px; border-left:8px solid var(--red); background:#fff3f4; }
+  .catch b { color:var(--red); }
+
+  /* 地域 */
+  .region { background:var(--black); color:var(--white); }
+  .region .sub { color:#c9c9c9; }
+  .region h2 .mark { background:linear-gradient(transparent 62%, var(--red) 62%); }
+  .bleed { margin-top:34px; position:relative; }
+  .bleed img { width:106%; margin-left:-3%; display:block; transform:rotate(-1deg); border:8px solid #2a2a2a; }
+  .tags { display:flex; gap:10px; flex-wrap:wrap; margin-top:26px; }
+  .tags span { border:2px solid #555; padding:4px 12px; font-size:14px; }
+
+  /* 声 */
+  .loop { display:grid; grid-template-columns: repeat(4, 1fr); gap:0; margin-top:36px; counter-reset:n; }
+  @media (max-width:860px) { .loop { grid-template-columns:1fr 1fr; } }
+  .loop div { padding:16px 16px 16px 0; border-top:3px solid var(--black); counter-increment:n; }
+  .loop div::before { content:counter(n, decimal-leading-zero); font-family:"Barlow Condensed", sans-serif; font-weight:800; font-size:34px; color:var(--yellow); -webkit-text-stroke:1px var(--black); display:block; }
+  .loop b { display:block; font-size:17px; }
+  .loop p { margin:4px 0 0; font-size:14px; color:var(--grey); }
+  .loop div.stop { border-color:var(--red); }
+
+  /* 入口 */
+  .enter { background:var(--yellow); }
+  .doors { display:grid; grid-template-columns: repeat(3, 1fr); gap:0; margin-top:30px; border:4px solid var(--black); background:var(--white); }
+  @media (max-width:860px) { .doors { grid-template-columns:1fr; } }
+  .door { padding:24px; text-decoration:none; display:block; border-right:4px solid var(--black); }
+  .door:last-child { border-right:0; }
+  @media (max-width:860px) { .door { border-right:0; border-bottom:4px solid var(--black); } .door:last-child { border-bottom:0; } }
+  .door:hover { background:var(--black); color:var(--yellow); }
+  .door .who { font-size:13px; font-weight:700; color:var(--grey); }
+  .door:hover .who { color:#bbb; }
+  .door b { display:block; font-size:22px; margin:4px 0 6px; }
+  .door .arr { font-family:"Barlow Condensed", sans-serif; font-size:28px; font-weight:800; }
+  .door .lock { font-size:12px; }
+
+  footer { background:var(--black); color:#bdbdbd; font-size:13px; padding:36px 0 48px; }
+  footer h5 { color:var(--white); margin:0 0 6px; font-size:14px; }
+  footer ul { margin:0 0 16px; padding-left:18px; }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="logo">ACCESS <b>&amp;</b> SAFETY CARDS</div>
+  <nav><a href="#scenes">3 つの場面</a><a href="#how">しくみ</a><a href="#region">地域で見る</a><a class="go" href="#enter">実物を触る</a></nav>
+</div></header>
+
+<!-- FV: 説明より先に、本物のカードが切り替わるところを見せる -->
+<div class="fv"><div class="wrap">
+  <div>
+    <span class="kicker">オープンデータ × 生成 AI のプロトタイプ</span>
+    <h1><span class="nb">空港から宿まで。</span><br><span class="nb">警報時は、</span><span class="nb"><span class="hl">宿から<span class="red">避難場所</span>まで。</span></span></h1>
+    <p class="lead">宿のサイトに貼る、訪日客向けの 4 か国語カードです。ふだんは空港からの行き方を、警報が出ると同じカードが近くの避難場所を案内します。避難場所も交通も公開データから作ります。<br><b style="color:var(--yellow)">このデモでは、警報を再現して動かしています。</b></p>
+    <div class="facts">
+      <div><span class="num">4<small>言語</small></span><span>英語・簡体字・繁体字・韓国語</span></div>
+      <div><span class="num">0<small>回</small></span><span>宿がページを書き換える回数</span></div>
+      <div><span class="num">3<small>種</small></span><span>公開データ（避難・交通・3D）</span></div>
+    </div>
+    <div class="ctas">
+      <a class="btn primary" href="#enter">実物を触る <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5z"/></svg></a>
+      <a class="btn ghost" href="#how">AI に嘘をつかせない仕組み</a>
+    </div>
+  </div>
+  <div class="phone-area">
+    <div class="hint">↓ <b>押してみてください。</b>本物のカードが切り替わります</div>
+    <div class="switch" id="modes">
+      <button data-m="normal" class="on">ふだん</button><button data-m="alert_tsunami" class="alert">津波警報が出たら</button><button data-m="alert_water" class="alert">大雨警報が出たら</button>
+    </div>
+    <div class="phone" id="phone"><iframe id="live" title="カードの実物" loading="eager"></iframe></div>
+    <div class="langs" id="langs"><button data-l="en" class="on">EN</button><button data-l="zh-Hans">简</button><button data-l="zh-Hant">繁</button><button data-l="ko">한</button></div>
+    <div class="hint">高知市の実在の住所で作ったカード（宿の名前は架空）</div>
+  </div>
+</div></div>
+
+<!-- 困りごと -->
+<section><div class="wrap">
+  <span class="label">Problem</span>
+  <h2>訪日客は、<span class="mark">「逃げる場所」を調べてから旅に出ない。</span></h2>
+  <div class="voices">
+    <div class="bubble">空港から宿まで、どのバスに乗ればいい？<small>予約前に必ず調べること</small></div>
+    <div class="bubble">地震…。どこへ逃げればいいの？<small>災害が起きてから、初めて探すこと</small></div>
+    <div class="bubble">警報が出てるみたい。でも日本語しかない。<small>慣れない土地で、読めない情報</small></div>
+  </div>
+  <p class="answer">だから、避難案内を<span class="y">予約前に必ず見るページ</span>に置いておく。<br>宿には「集客に効くアクセス案内」として貼る理由がある。</p>
+</div></section>
+
+<!-- 3 つの場面 -->
+<section id="scenes" style="padding-top:20px"><div class="wrap">
+  <span class="label">One card, 3 scenes</span>
+  <h2>一枚のカードが、<span class="mark">場面に合わせて役割を変える。</span></h2>
+
+  <div class="scene">
+    <span class="no">01</span>
+    <div class="txt">
+      <span class="when">予約前 ── 宣伝</span>
+      <h3>「空港からバス 1 本、降りて徒歩 2 分」を 4 か国語で。</h3>
+      <p>宿は住所を入れるだけ。空港バスの所要時間と便数、最寄りの電停は時刻表の公開データ（GTFS-JP）から計算します。停留所名は事業者が公開している英語表記を使い、AI に固有名詞を訳させません。</p>
+    </div>
+    <div class="pic"><img src="/static/img/card_normal.jpg" alt="平時のカード。地図と、空港から宿までの行き方" loading="lazy"></div>
+  </div>
+
+  <div class="scene rev">
+    <span class="no">02</span>
+    <div class="txt">
+      <span class="when blk">滞在中 ── 客室の案内</span>
+      <h3>フロントと客室に QR。電波がなくても開ける。</h3>
+      <p>同じカードを QR で客室に掲示。「端末に保存」を押せば 1 枚のファイルになり、通信が止まっても読めます。どの言語で、どこから開かれたか（QR・宿のサイト）は、地域ダッシュボードに数として返ります。</p>
+    </div>
+    <div class="pic"><div class="qrbox"><div id="qr" aria-label="カードを開く QR コード"></div><div><b>Scan for access &amp; safety</b><br><span style="font-size:14px;color:#5f5f5f">English / 简体中文 / 繁體中文 / 한국어</span></div></div></div>
+  </div>
+
+  <div class="scene">
+    <span class="no">03</span>
+    <div class="txt">
+      <span class="when red">警報時 ── 避難案内</span>
+      <h3>警報が出たら、宿が何もしなくても切り替わる。</h3>
+      <p>カードは地域の警報状態を定期的に確かめ、津波なら津波の、大雨なら洪水・土砂の避難場所を先頭に出します。避難場所は国土地理院の「指定緊急避難場所」。災害の種類ごとに指定が違うことまで扱います。</p>
+    </div>
+    <div class="pic"><img src="/static/img/card_alert.jpg" alt="津波警報時のカード。赤い帯と、近くの津波避難場所" loading="lazy"></div>
+  </div>
+</div></section>
+
+<!-- 仕組み -->
+<section class="how" id="how"><div class="wrap">
+  <span class="label">How it works</span>
+  <h2>AI には<span class="mark">文章を書かせるだけ。</span>事実は書かせない。</h2>
+  <p class="sub">防災の情報で、AI のもっともらしい間違いは許されません。数字と名前はデータから計算し、AI の文は機械で照合してから出します。</p>
+  <div class="flow">
+    <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7 3 4 4.6 4 6.5v11C4 19.4 7 21 12 21s8-1.6 8-3.5v-11C20 4.6 17 3 12 3zm0 2c3.9 0 6 1.2 6 1.5S15.9 8 12 8 6 6.8 6 6.5 8.1 5 12 5zm0 14c-3.9 0-6-1.2-6-1.5v-2.2c1.5.8 3.7 1.2 6 1.2s4.5-.4 6-1.2v2.2c0 .3-2.1 1.5-6 1.5zm0-4.5c-3.9 0-6-1.2-6-1.5V10.8c1.5.8 3.7 1.2 6 1.2s4.5-.4 6-1.2V13c0 .3-2.1 1.5-6 1.5z"/></svg></div>
+      <h4>公開データを集める</h4><p>避難場所・空港バス・電停。距離と徒歩分数は計算で出す</p></div>
+    <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v4H4zm0 6h16v4H4zm0 6h10v4H4z"/></svg></div>
+      <h4>根拠に番号を振る</h4><p>F1, F2… の番号付きで AI に渡す。座標や他の情報は渡さない</p></div>
+    <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8l11-11-3.8-3.8zm17.7-10.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg></div>
+      <h4>AI は文章だけ</h4><p>4 か国語の自然な文に。1 文ごとに根拠の番号を付けさせる</p></div>
+    <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 3 6v6c0 5 3.8 9.3 9 10 5.2-.7 9-5 9-10V6zm-1 14-4-4 1.4-1.4L11 13.2l5.6-5.6L18 9z"/></svg></div>
+      <h4>機械で照合する</h4><p>数字・名前・禁止語（安全・保証）・書き漏らしを確認</p></div>
+    <div class="step"><div class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v16H4zm2 2v12h12V6zm2 2h8v2H8zm0 4h8v2H8z"/></svg></div>
+      <h4>通らなければ定型文</h4><p>その言語だけ差し替えて出す。理由は記録に残す</p></div>
+  </div>
+  <div class="proof">
+    <div><span class="num" id="pass-rate">39<small> / 40</small></span><p>照合通過率。デモの宿 10 軒の平時のカード（4 言語）のうち、AI の文がそのまま照合を通った枚数（2026-12-23 実測）。通らなかった 1 枚は定型文に差し替え</p></div>
+    <div><span class="num">120<small> 枚</small></span><p>警報時のカード。避難案内の中心なので AI は使わず、定型文に固定している</p></div>
+    <div><span class="num">0<small> 回</small></span><p>カードを見る人が増えたときに AI を呼ぶ回数。カードは作り置きして配る</p></div>
+  </div>
+  <p class="catch">照合には限界があります。開発中、津波のカードで AI が<b>距離と徒歩時間を書き落とし</b>、最初の照合は素通りさせました。外部のレビューでは、<b>距離と時間の入れ替え</b>や<b>災害名の誤り</b>も通ることが分かりました。どちらも照合に足しましたが、文の意味まで機械で保証することはできません。そこで、警報時の避難案内は定型文に固定し、AI は平時の案内と、訪日客の声の翻訳に使っています。</p>
+</div></section>
+
+<!-- 地域 -->
+<section class="region" id="region"><div class="wrap">
+  <span class="label">For the region</span>
+  <h2>地域で見ると、<span class="mark">避難の「集中」</span>が見えてくる。</h2>
+  <p class="sub">観光協会や自治体向けの地域ダッシュボード。警報を出すと、地域のすべての宿のカードが避難モードに切り替わり、どの宿がどの避難場所へ案内しているかが線でつながります。3D は国土交通省の 3D 都市モデル PLATEAU。大雨では洪水浸水想定区域を重ねます。</p>
+  <div class="bleed"><img src="/static/img/dashboard_3d.jpg" alt="地域ダッシュボードの 3D 表示。PLATEAU の建物と洪水浸水想定区域の上に、宿から避難場所への線" loading="lazy"></div>
+  <div class="tags"><span>同じ避難場所を案内している宿の数</span><span>警報後に開かれた避難案内の数</span><span>言語別の閲覧</span><span>「確認中」の避難場所</span></div>
+</div></section>
+
+<!-- 声 -->
+<section><div class="wrap">
+  <span class="label">Feedback loop</span>
+  <h2>訪日客の声で育つ。<span class="mark">ただし事実は人が確かめる。</span></h2>
+  <div class="loop">
+    <div><b>何語でも送れる</b><p>「分かりにくい」「情報が違う」をカードから</p></div>
+    <div><b>AI が訳して仕分け</b><p>情報の誤り・言い回し・要望に分けて宿へ</p></div>
+    <div><b>宿が承認</b><p>言い回しは用語集に。次のカードから効く</p></div>
+    <div class="stop"><b>公開データは書き換えない</b><p>誤りの報告は「確認中」の印だけ。いたずらで避難先は変わらない</p></div>
+  </div>
+</div></section>
+
+<!-- 入口 -->
+<section class="enter" id="enter"><div class="wrap">
+  <span class="label" style="background:var(--black);color:var(--yellow)">Try it</span>
+  <h2>実物を触る</h2>
+  <div class="doors">
+    <a class="door" href="/card/1?lang=en" target="_blank"><span class="who">訪日客が見る画面</span><b>カード</b>スマホで開くと実際の大きさで見られます。合言葉なし。<div class="arr">→</div></a>
+    <a class="door" href="/dashboard"><span class="who">観光協会・自治体の画面</span><b>地域ダッシュボード</b>警報を再現して、地域全体の切り替わりと 3D を見る。<div class="lock">合言葉が必要です</div><div class="arr">→</div></a>
+    <a class="door" href="/inn/1"><span class="who">宿の担当者の画面</span><b>宿の画面</b>住所からカードを作る・照合の結果・訪日客の声の承認。<div class="lock">合言葉が必要です</div><div class="arr">→</div></a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <h5>使っているデータ</h5>
+  <ul>
+    <li>指定緊急避難場所データ・住所検索・地理院タイル（国土地理院）</li>
+    <li>空港連絡バス・路面電車・路線バスの GTFS-JP（とさでん交通、高知駅前観光／CC BY 4.0）</li>
+    <li>3D 都市モデル（Project PLATEAU）高知市 2023 年度（国土交通省）</li>
+  </ul>
+  <h5>このサイトについて</h5>
+  <p>エンジニア採用課題として作ったプロトタイプです。宿の名前はすべて架空で、住所・避難場所・交通は実在のデータです。警報は再現ボタンで動かしています（気象庁のデータとはまだつないでいません）。AI は OpenRouter 経由の Claude Haiku 5.5。</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+new QRCode(document.getElementById("qr"), { text: `${location.origin}/card/1?lang=en&src=qr`, width: 120, height: 120 });
+const live = document.getElementById("live"), phone = document.getElementById("phone");
+let mode = "normal", lang = "en";
+// プレビュー用に mode を固定して開く（閲覧数には数えない）
+function show() { live.src = `/card/1?lang=${lang}&mode=${mode}`; phone.classList.toggle("alerting", mode !== "normal"); }
+document.querySelectorAll("#modes button").forEach(b => b.onclick = () => {
+  mode = b.dataset.m; document.querySelectorAll("#modes button").forEach(x => x.classList.toggle("on", x === b)); show();
+});
+document.querySelectorAll("#langs button").forEach(b => b.onclick = () => {
+  lang = b.dataset.l; document.querySelectorAll("#langs button").forEach(x => x.classList.toggle("on", x === b)); show();
+});
+show();
+</script>
+</body>
+</html>
